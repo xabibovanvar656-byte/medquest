@@ -3855,6 +3855,11 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 .ac-agt b{display:block;margin:12px 0 4px}
 .ac-agt b:first-child{margin-top:0}
 .ac-agt p{margin:0 0 4px}
+
+/* доска без подписки: вместо счётчика — значок Vita+ (свой вопрос — с подпиской) */
+.bd-bat.bd-batp{gap:6px;padding:0 14px;color:#2A1600;background:linear-gradient(100deg,#FFC145,#FF8A3D);box-shadow:0 4px 0 #B85A12}
+.bd-bat.bd-batp i{font-size:17px}
+.bd-bat.bd-batp b{font-size:15px;font-weight:900;color:#2A1600}
 </style>
 </head>
 <body>
@@ -15505,7 +15510,7 @@ function vpCompare(v,bank){
   var rows=[
     ['Деканатские тесты',v.q_limit+' в день',inf],
     ['Объяснения ИИ',v.ex_limit+' в день',inf],
-    ['Объяснение на доске',(v.board_limit||0)+(v.board_week?' в неделю':' в день'),'<b>'+v.plus_board+' в день</b>'],
+    ['Объяснение на доске',v.board_limit?(v.board_limit+(v.board_week?' в неделю':' в день')):'4 примера','<b>'+v.plus_board+' в день</b>'],
     ['Подробно на доске',no,yes],
     ['Спросить ИИ',v.ask_limit+' в день','<b>'+v.plus_ask+' в день</b>'],
     ['Разбор фото, PDF и Word',no,v.plus_file>0?yes:no],
@@ -15605,7 +15610,7 @@ function vpPlanCard(id,v,bank){
   var items=plus?[Y('Деканатские тесты <b>без лимита</b>'),Y('Объяснение ИИ <b>к каждому вопросу</b>'),Y('Объяснение на доске — <b>'+v.plus_board+' в день</b>, кратко и <b>подробно</b>'),Y('Спросить ИИ — <b>'+v.plus_ask+' в день</b>, голосом и с фото'),
       v.plus_file>0?Y('Разбор фото, PDF и Word из лекций'):'',Y('Свои тесты из скриншотов — <b>'+v.plus_imp+' вопросов в месяц</b>'),Y('Значок ✦ в рейтинге и золотое кольцо в профиле'),
       v.gift?Y('<b>+'+v.gift+' монет</b> в подарок за оплату'):''].join('')
-    :[Y('Деканатские тесты — '+v.q_limit+' в день'),Y('Объяснения ИИ — '+v.ex_limit+' в день'),Y('Спросить ИИ — '+v.ask_limit+' в день'),Y('Объяснение на доске — '+(v.board_limit||0)+(v.board_week?' в неделю':' в день')+', только кратко'),Y('Экзамен по билетам и дуэли'),
+    :[Y('Деканатские тесты — '+v.q_limit+' в день'),Y('Объяснения ИИ — '+v.ex_limit+' в день'),Y('Спросить ИИ — '+v.ask_limit+' в день'),Y(v.board_limit?'Объяснение на доске — '+v.board_limit+(v.board_week?' в неделю':' в день')+', только кратко':'Доска — 4 примера, свой вопрос с Vita+'),Y('Экзамен по билетам и дуэли'),
       N('Разбор фото и файлов'),N('Свои тесты — только '+(v.imp_limit||0)+' вопросов на пробу'),N('Значок ✦ и подарочные монеты')].join('');
   return '<div class="vp-plan '+id+(on?' on':'')+'" role="radio" aria-checked="'+on+'" tabindex="0" onclick="vpSel(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();vpSel(\''+id+'\');}">'
     +'<div class="vp-ph"><span class="vp-pic" aria-hidden="true">'+(plus?'✦':'<i class="ti ti-user"></i>')+'</span>'
@@ -15723,7 +15728,7 @@ async function vpaRender(){
       +vpaF('vpaUzs','Цена, сум',c.price_uzs)+vpaF('vpaStars','Цена, звёзд',c.price_stars,'Студент платит ≈ 200–250 сум за звезду')+vpaF('vpaDays','На сколько дней',c.days)
       +vpaF('vpaTrial','Вопросов на пробу',c.trial_q,'Один раз, с первого захода')+vpaF('vpaDq','Потом вопросов в день',c.daily_q)+vpaF('vpaDex','Объяснений ИИ в день',c.daily_ex)
       +vpaF('vpaFa','«Спросить ИИ» бесплатно, в день',c.free_ask)+vpaF('vpaPa','«Спросить ИИ» с Vita+, в день',c.plus_ask)+vpaF('vpaPf','Файлов в день с Vita+',c.plus_file,'Бесплатным файлы недоступны')
-      +vpaF('vpaFi','Свои тесты бесплатно, вопросов',c.free_imp,'Один раз, на пробу')+vpaF('vpaPi','Свои тесты с Vita+, в месяц',c.plus_imp)+(c.free_board!=null?vpaF('vpaFb','Доска бесплатно, в неделю',c.free_board)+vpaF('vpaPb','Доска с Vita+, в день',c.plus_board,'Одно объяснение — около 300–900 сум'):'')+(c.plus_gift!=null?vpaF('vpaGift','Монет в подарок за оплату',c.plus_gift,'За звёзды и карту; за бесплатную выдачу — нет'):'')+'</div>'
+      +vpaF('vpaFi','Свои тесты бесплатно, вопросов',c.free_imp,'Один раз, на пробу')+vpaF('vpaPi','Свои тесты с Vita+, в месяц',c.plus_imp)+(c.free_board!=null?vpaF('vpaFb','Доска без подписки: своих вопросов в неделю (0 — только 4 примера)',c.free_board)+vpaF('vpaPb','Доска с Vita+, в день',c.plus_board,'Одно объяснение — около 300–900 сум'):'')+(c.plus_gift!=null?vpaF('vpaGift','Монет в подарок за оплату',c.plus_gift,'За звёзды и карту; за бесплатную выдачу — нет'):'')+'</div>'
       +'<div class="vpa-grid two">'+vpaF('vpaCard','Номер карты для переводов',c.card_number.replace(/(\d{4})(?=\d)/g,'$1 '),'Пусто — оплата картой скрыта, останутся только звёзды')+vpaF('vpaHold','Имя на карте',c.card_holder,'Студент сверит его при переводе','')+'</div>'
       +'<div class="bc-foot"><span class="bc-cnt" id="vpaMsg" aria-live="polite"></span><button type="button" class="btn bbl" id="vpaSave" onclick="vpaSave()">Сохранить</button></div></div>';
   }
@@ -16150,9 +16155,15 @@ function bdTrCopy(){
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();}catch(e){fb();}
 }
 function bdGrow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,110)+'px';}
+// без подписки: 4 примера на главном экране доски — бесплатно, свой вопрос — с Vita+ (если админ не дал бесплатных)
+function bdIsSugg(t){var n=function(x){return String(x||'').toLowerCase().replace(/ё/g,'е').replace(/[^\wа-я]+/g,' ').trim();};
+  return BD.mode==='short'&&!BD.ctx.qid&&!BD.ctx.topicId&&!BD.ctx.quote&&BD_SUGG.some(function(s){return n(s[2])===n(t);});}
+function bdOwnLocked(t){var v=VP;return !!(v&&v.enabled&&!v.plus&&!v.staff&&!bdIsSugg(t)&&Math.max(0,(v.board_limit||0)-(v.board_used||0))<=0);}
 function bdBattery(){
   var b=document.getElementById('bdBat');if(!b)return;
   var v=VP;if(!v||v.staff||v.board_limit==null){b.hidden=true;return;}
+  if(!v.plus&&!v.board_limit){b.hidden=false;b.className='bd-bat bd-batp';b.innerHTML='<i class="ti ti-crown" aria-hidden="true"></i><b>Vita+</b>';
+    b.setAttribute('aria-label','Свой вопрос на доске — с Vita+');b.title='';return;}
   var left=Math.max(0,v.board_limit-v.board_used),pc=v.board_limit?Math.round(left/v.board_limit*100):0;
   b.hidden=false;b.className='bd-bat'+(left?'':' empty');
   b.innerHTML='<span class="bd-bar"><span style="width:'+pc+'%"></span></span><b>'+left+'</b><small>из '+v.board_limit+'</small>';
@@ -16191,6 +16202,7 @@ async function bdAsk(text,hist){
   var inp=document.getElementById('bdIn');
   text=String(text||(inp&&inp.value)||'').trim();
   if(text.length<2){if(inp)inp.focus();return;}
+  if(!hist&&bdOwnLocked(text)){vpWall('board');return;}
   bdUnlock();bdStop();BD.live=false;
   var url=vBotUrl('/u/board');if(!url){toast2('Доска пока не подключена');return;}
   BD.q=text;BD.voiceMsg=0;bdWait('Думаю, как объяснить…');
@@ -16241,6 +16253,7 @@ function bdFail(msg){
     +'<small>Попытка не списана.</small><button type="button" class="bd-big" onclick="bdAsk(BD.q)">Попробовать ещё раз</button></div>';
 }
 function bdLimit(j){
+  if(j.own&&!j.limit){VP_AT=0;try{vpLoad(true);}catch(e){}bdStart();vpWall('board');return;}
   BD.view='wait';BD.el.className='bd-v-play';VP_AT=0;try{vpLoad(true);}catch(e){}
   var n=j.limit||0,more=!j.plus&&j.enabled&&j.plus_limit>n,wk=!!j.week;
   BD.el.innerHTML='<div class="bd-top">'+bdBackBtn()+'</div>'
@@ -16623,7 +16636,7 @@ function bdIcon(name,cx,cy,s){
 }
 // значки-рисунки: ИИ называет объект (icon), рисунок — здесь. Всё «мелом», с дрожанием руки
 function bdIcon(name,cx,cy,s){
-  var d=[],L=function(a,b,c,e,j){d.push(bdLine(a,b,c,e,j==null?0.8:j));},C=function(x,y,rx,ry){d.push(bdCircle(x,y,rx,ry==null?rx:ry,1));};
+  var d=[],L=function(a,b,c,e,j){d.push(bdLine(a,b,c,e,j==null?0.8:j));},C=function(x,y,rx,ry,j){d.push(bdCircle(x,y,rx,ry==null?rx:ry,j==null?1:j));},Q=function(p){d.push(p);};
   switch(name){
     case 'cell':C(cx,cy,s,s*.9);C(cx+s*.15,cy-s*.08,s*.36,s*.32);C(cx+s*.2,cy-s*.1,s*.1);
       d.push(bdCircle(cx-s*.55,cy+s*.35,s*.2,s*.1,0.5));d.push(bdCircle(cx+s*.45,cy+s*.5,s*.16,s*.08,0.5));d.push(bdCircle(cx-s*.4,cy-s*.5,s*.06,s*.06,0.3));break;
@@ -16656,6 +16669,70 @@ function bdIcon(name,cx,cy,s){
     case 'vessel':d.push('M'+(cx-s)+' '+(cy-s*.4)+' C'+(cx-s*.3)+' '+(cy-s*.55)+' '+(cx+s*.3)+' '+(cy-s*.25)+' '+(cx+s)+' '+(cy-s*.4));
       d.push('M'+(cx-s)+' '+(cy+s*.4)+' C'+(cx-s*.3)+' '+(cy+s*.25)+' '+(cx+s*.3)+' '+(cy+s*.55)+' '+(cx+s)+' '+(cy+s*.4));
       C(cx-s*.5,cy,s*.16,s*.1);C(cx,cy+s*.05,s*.16,s*.1);C(cx+s*.5,cy-s*.02,s*.16,s*.1);break;
+    // ---- медицина ----
+    case 'stomach':Q('M'+(cx-s*.35)+' '+(cy-s)+' C'+(cx-s*.4)+' '+(cy-s*.55)+' '+(cx-s*.05)+' '+(cy-s*.55)+' '+(cx+s*.3)+' '+(cy-s*.6)
+      +' C'+(cx+s*1.05)+' '+(cy-s*.65)+' '+(cx+s*1.05)+' '+(cy+s*.75)+' '+(cx+s*.1)+' '+(cy+s*.75)+' C'+(cx-s*.35)+' '+(cy+s*.75)+' '+(cx-s*.55)+' '+(cy+s*.55)+' '+(cx-s*.8)+' '+(cy+s*.6));
+      Q('M'+(cx-s*.05)+' '+(cy-s)+' C'+(cx-s*.05)+' '+(cy-s*.8)+' '+(cx+s*.05)+' '+(cy-s*.75)+' '+(cx+s*.3)+' '+(cy-s*.78));
+      Q('M'+(cx+s*.15)+' '+(cy-s*.2)+' q'+s*.25+' '+s*.15+' '+s*.5+' 0');Q('M'+(cx)+' '+(cy+s*.2)+' q'+s*.25+' '+s*.15+' '+s*.5+' 0');break;
+    case 'liver':Q('M'+(cx-s)+' '+(cy-s*.2)+' C'+(cx-s*.8)+' '+(cy-s*.75)+' '+(cx+s*.4)+' '+(cy-s*.8)+' '+(cx+s)+' '+(cy-s*.55)
+      +' C'+(cx+s*.85)+' '+(cy-s*.1)+' '+(cx+s*.2)+' '+(cy+s*.55)+' '+(cx-s*.35)+' '+(cy+s*.6)+' C'+(cx-s*.8)+' '+(cy+s*.6)+' '+(cx-s*1.05)+' '+(cy+s*.25)+' '+(cx-s)+' '+(cy-s*.2));
+      L(cx-s*.1,cy-s*.72,cx-s*.25,cy+s*.55,0.6);break;
+    case 'intestine':{var p='M'+(cx-s*.8)+' '+(cy-s*.7);for(var k=0;k<4;k++){var yy=cy-s*.7+k*s*.45;p+=' C'+(cx+s*.9)+' '+yy+' '+(cx+s*.9)+' '+(yy+s*.22)+' '+(cx)+' '+(yy+s*.22)+' C'+(cx-s*.9)+' '+(yy+s*.22)+' '+(cx-s*.9)+' '+(yy+s*.45)+' '+(cx-s*.1)+' '+(yy+s*.45);}Q(p);
+      C(cx,cy,s,s*.95,1.4);break;}
+    case 'thyroid':Q('M'+(cx-s*.15)+' '+(cy-s*.1)+' C'+(cx-s*.55)+' '+(cy-s*1)+' '+(cx-s*1.05)+' '+(cy-s*.3)+' '+(cx-s*.8)+' '+(cy+s*.5)+' C'+(cx-s*.6)+' '+(cy+s*.95)+' '+(cx-s*.2)+' '+(cy+s*.5)+' '+(cx-s*.15)+' '+(cy+s*.2));
+      Q('M'+(cx+s*.15)+' '+(cy-s*.1)+' C'+(cx+s*.55)+' '+(cy-s*1)+' '+(cx+s*1.05)+' '+(cy-s*.3)+' '+(cx+s*.8)+' '+(cy+s*.5)+' C'+(cx+s*.6)+' '+(cy+s*.95)+' '+(cx+s*.2)+' '+(cy+s*.5)+' '+(cx+s*.15)+' '+(cy+s*.2));
+      L(cx-s*.15,cy+s*.05,cx+s*.15,cy+s*.05,0.3);L(cx-s*.15,cy+s*.22,cx+s*.15,cy+s*.22,0.3);L(cx-s*.1,cy-s*1,cx-s*.1,cy-s*.15,0.5);L(cx+s*.1,cy-s*1,cx+s*.1,cy-s*.15,0.5);break;
+    case 'muscle':Q('M'+(cx-s)+' '+cy+' C'+(cx-s*.6)+' '+(cy-s*.75)+' '+(cx+s*.6)+' '+(cy-s*.75)+' '+(cx+s)+' '+cy+' C'+(cx+s*.6)+' '+(cy+s*.75)+' '+(cx-s*.6)+' '+(cy+s*.75)+' '+(cx-s)+' '+cy);
+      for(var m=-2;m<=2;m++)Q('M'+(cx-s*.7)+' '+(cy+m*s*.1)+' Q'+cx+' '+(cy+m*s*.22)+' '+(cx+s*.7)+' '+(cy+m*s*.1));break;
+    case 'joint':C(cx,cy-s*.35,s*.38,s*.3);C(cx,cy+s*.38,s*.38,s*.3);L(cx-s*.18,cy-s*.65,cx-s*.18,cy-s*1.05);L(cx+s*.18,cy-s*.65,cx+s*.18,cy-s*1.05);
+      L(cx-s*.18,cy+s*.68,cx-s*.18,cy+s*1.05);L(cx+s*.18,cy+s*.68,cx+s*.18,cy+s*1.05);break;
+    case 'rbc':C(cx-s*.25,cy-s*.15,s*.6,s*.48);C(cx-s*.25,cy-s*.15,s*.25,s*.18,0.4);C(cx+s*.45,cy+s*.4,s*.42,s*.34);C(cx+s*.45,cy+s*.4,s*.16,s*.12,0.3);break;
+    case 'antibody':L(cx,cy+s,cx,cy);L(cx,cy,cx-s*.6,cy-s*.65);L(cx,cy,cx+s*.6,cy-s*.65);L(cx-s*.22,cy+s*.05,cx-s*.75,cy-s*.5,0.4);L(cx+s*.22,cy+s*.05,cx+s*.75,cy-s*.5,0.4);
+      L(cx-s*.15,cy+s,cx-s*.15,cy+s*.1,0.4);C(cx-s*.75,cy-s*.75,s*.12);C(cx+s*.75,cy-s*.75,s*.12);break;
+    case 'tooth':Q('M'+(cx-s*.7)+' '+(cy-s*.4)+' C'+(cx-s*.75)+' '+(cy-s*1)+' '+(cx-s*.1)+' '+(cy-s*.95)+' '+cx+' '+(cy-s*.7)+' C'+(cx+s*.1)+' '+(cy-s*.95)+' '+(cx+s*.75)+' '+(cy-s*1)+' '+(cx+s*.7)+' '+(cy-s*.4)
+      +' C'+(cx+s*.65)+' '+(cy+s*.1)+' '+(cx+s*.45)+' '+(cy+s*.2)+' '+(cx+s*.35)+' '+(cy+s)+' C'+(cx+s*.2)+' '+(cy+s*.4)+' '+(cx-s*.2)+' '+(cy+s*.4)+' '+(cx-s*.35)+' '+(cy+s)+' C'+(cx-s*.45)+' '+(cy+s*.2)+' '+(cx-s*.65)+' '+(cy+s*.1)+' '+(cx-s*.7)+' '+(cy-s*.4));break;
+    case 'ecg':Q('M'+(cx-s)+' '+cy+' l'+s*.35+' 0 l'+s*.1+' '+(-s*.15)+' l'+s*.1+' '+s*.15+' l'+s*.08+' 0 l'+s*.1+' '+(-s*.85)+' l'+s*.12+' '+s*1.15+' l'+s*.1+' '+(-s*.3)+' l'+s*.15+' 0 q'+s*.15+' '+(-s*.35)+' '+s*.3+' 0 l'+s*.1+' 0');
+      L(cx-s,cy+s*.7,cx+s,cy+s*.7,0.4);break;
+    case 'syringe':L(cx-s*.7,cy+s*.35,cx+s*.45,cy-s*.35,0.5);L(cx-s*.55,cy+s*.6,cx+s*.6,cy-s*.1,0.5);L(cx-s*.7,cy+s*.35,cx-s*.55,cy+s*.6,0.3);L(cx+s*.45,cy-s*.35,cx+s*.6,cy-s*.1,0.3);
+      L(cx+s*.52,cy-s*.22,cx+s,cy-s*.5,0.3);L(cx-s*.62,cy+s*.48,cx-s*.95,cy+s*.68,0.3);L(cx-s*1.02,cy+s*.55,cx-s*.85,cy+s*.85,0.3);
+      for(var g=1;g<4;g++)L(cx-s*.7+g*s*.28,cy+s*.35-g*s*.17,cx-s*.62+g*s*.28,cy+s*.48-g*s*.17,0.2);break;
+    case 'thermometer':Q('M'+(cx-s*.14)+' '+(cy+s*.45)+' L'+(cx-s*.14)+' '+(cy-s*.85)+' A'+s*.14+' '+s*.14+' 0 0 1 '+(cx+s*.14)+' '+(cy-s*.85)+' L'+(cx+s*.14)+' '+(cy+s*.45));
+      C(cx,cy+s*.65,s*.28);L(cx,cy+s*.5,cx,cy-s*.4,0.3);for(var t=0;t<4;t++)L(cx+s*.2,cy-s*.7+t*s*.3,cx+s*.38,cy-s*.7+t*s*.3,0.2);break;
+    case 'uterus':Q('M'+(cx-s*.95)+' '+(cy-s*.55)+' C'+(cx-s*.6)+' '+(cy-s*.85)+' '+(cx-s*.5)+' '+(cy-s*.4)+' '+(cx-s*.45)+' '+(cy-s*.45)+' C'+(cx-s*.3)+' '+(cy-s*.6)+' '+(cx+s*.3)+' '+(cy-s*.6)+' '+(cx+s*.45)+' '+(cy-s*.45)
+      +' C'+(cx+s*.5)+' '+(cy-s*.4)+' '+(cx+s*.6)+' '+(cy-s*.85)+' '+(cx+s*.95)+' '+(cy-s*.55));
+      Q('M'+(cx-s*.45)+' '+(cy-s*.45)+' C'+(cx-s*.5)+' '+(cy+s*.2)+' '+(cx-s*.2)+' '+(cy+s*.4)+' '+(cx-s*.15)+' '+(cy+s*.9)+' L'+(cx+s*.15)+' '+(cy+s*.9)+' C'+(cx+s*.2)+' '+(cy+s*.4)+' '+(cx+s*.5)+' '+(cy+s*.2)+' '+(cx+s*.45)+' '+(cy-s*.45));
+      C(cx-s*1.05,cy-s*.45,s*.14,s*.1,0.3);C(cx+s*1.05,cy-s*.45,s*.14,s*.1,0.3);break;
+    // ---- общие: история, философия, право, экономика ----
+    case 'book':Q('M'+cx+' '+(cy-s*.55)+' C'+(cx-s*.35)+' '+(cy-s*.8)+' '+(cx-s*.75)+' '+(cy-s*.75)+' '+(cx-s)+' '+(cy-s*.6)+' L'+(cx-s)+' '+(cy+s*.7)+' C'+(cx-s*.75)+' '+(cy+s*.55)+' '+(cx-s*.35)+' '+(cy+s*.55)+' '+cx+' '+(cy+s*.8)
+      +' C'+(cx+s*.35)+' '+(cy+s*.55)+' '+(cx+s*.75)+' '+(cy+s*.55)+' '+(cx+s)+' '+(cy+s*.7)+' L'+(cx+s)+' '+(cy-s*.6)+' C'+(cx+s*.75)+' '+(cy-s*.75)+' '+(cx+s*.35)+' '+(cy-s*.8)+' '+cx+' '+(cy-s*.55));
+      L(cx,cy-s*.55,cx,cy+s*.8,0.4);for(var b=0;b<3;b++){L(cx-s*.8,cy-s*.3+b*s*.3,cx-s*.2,cy-s*.35+b*s*.3,0.3);L(cx+s*.2,cy-s*.35+b*s*.3,cx+s*.8,cy-s*.3+b*s*.3,0.3);}break;
+    case 'scroll':Q('M'+(cx-s*.75)+' '+(cy-s*.75)+' L'+(cx+s*.6)+' '+(cy-s*.75)+' L'+(cx+s*.6)+' '+(cy+s*.7)+' L'+(cx-s*.75)+' '+(cy+s*.7));C(cx-s*.75,cy-s*.62,s*.13);C(cx+s*.62,cy+s*.82,s*.13);
+      for(var r=0;r<4;r++)L(cx-s*.5,cy-s*.4+r*s*.28,cx+s*.4,cy-s*.42+r*s*.28,0.3);break;
+    case 'person':C(cx,cy-s*.5,s*.32,s*.36);Q('M'+(cx-s*.8)+' '+(cy+s*.95)+' C'+(cx-s*.8)+' '+(cy+s*.1)+' '+(cx-s*.4)+' '+(cy-s*.05)+' '+cx+' '+(cy-s*.05)+' C'+(cx+s*.4)+' '+(cy-s*.05)+' '+(cx+s*.8)+' '+(cy+s*.1)+' '+(cx+s*.8)+' '+(cy+s*.95));break;
+    case 'people':[[-.55,.15,.75],[.55,.15,.75],[0,-.05,1]].forEach(function(q){var x=cx+q[0]*s,y=cy+q[1]*s,k=q[2]*s*.85;C(x,y-k*.45,k*.26,k*.29);
+      Q('M'+(x-k*.6)+' '+(y+k*.85)+' C'+(x-k*.6)+' '+(y+k*.05)+' '+(x-k*.3)+' '+(y-k*.08)+' '+x+' '+(y-k*.08)+' C'+(x+k*.3)+' '+(y-k*.08)+' '+(x+k*.6)+' '+(y+k*.05)+' '+(x+k*.6)+' '+(y+k*.85));});break;
+    case 'crown':Q('M'+(cx-s*.85)+' '+(cy+s*.45)+' L'+(cx-s*.95)+' '+(cy-s*.45)+' L'+(cx-s*.45)+' '+(cy)+' L'+cx+' '+(cy-s*.7)+' L'+(cx+s*.45)+' '+cy+' L'+(cx+s*.95)+' '+(cy-s*.45)+' L'+(cx+s*.85)+' '+(cy+s*.45)+' Z');
+      L(cx-s*.85,cy+s*.7,cx+s*.85,cy+s*.7,0.4);C(cx,cy-s*.85,s*.09);C(cx-s*.98,cy-s*.58,s*.08);C(cx+s*.98,cy-s*.58,s*.08);break;
+    case 'sword':L(cx-s*.8,cy+s*.8,cx+s*.75,cy-s*.75,0.4);L(cx-s*.68,cy+s*.92,cx+s*.85,cy-s*.62,0.4);L(cx+s*.75,cy-s*.75,cx+s*.95,cy-s*.95,0.2);L(cx+s*.85,cy-s*.62,cx+s*.95,cy-s*.95,0.2);
+      L(cx-s*.55,cy+s*.3,cx-s*.2,cy+s*.65,0.3);L(cx-s*.9,cy+s*.95,cx-s*.7,cy+s*.7,0.3);break;
+    case 'column':L(cx-s*.95,cy-s*.55,cx+s*.95,cy-s*.55);Q('M'+(cx-s)+' '+(cy-s*.55)+' L'+cx+' '+(cy-s)+' L'+(cx+s)+' '+(cy-s*.55));
+      for(var c2=-1;c2<=1;c2+=1){L(cx+c2*s*.62-s*.1,cy-s*.45,cx+c2*s*.62-s*.1,cy+s*.7,0.4);L(cx+c2*s*.62+s*.1,cy-s*.45,cx+c2*s*.62+s*.1,cy+s*.7,0.4);}
+      L(cx-s,cy+s*.75,cx+s,cy+s*.75);L(cx-s*1.05,cy+s*.92,cx+s*1.05,cy+s*.92);break;
+    case 'globe':C(cx,cy,s*.9);C(cx,cy,s*.4,s*.9,0.6);L(cx-s*.9,cy,cx+s*.9,cy,0.4);Q('M'+(cx-s*.8)+' '+(cy-s*.42)+' Q'+cx+' '+(cy-s*.3)+' '+(cx+s*.8)+' '+(cy-s*.42));Q('M'+(cx-s*.8)+' '+(cy+s*.42)+' Q'+cx+' '+(cy+s*.54)+' '+(cx+s*.8)+' '+(cy+s*.42));break;
+    case 'scales':L(cx,cy-s*.85,cx,cy+s*.8);L(cx-s*.4,cy+s*.82,cx+s*.4,cy+s*.82);L(cx-s*.85,cy-s*.6,cx+s*.85,cy-s*.6);C(cx,cy-s*.9,s*.08);
+      [-1,1].forEach(function(z){var x=cx+z*s*.8;L(x,cy-s*.6,x-s*.3,cy+s*.05,0.3);L(x,cy-s*.6,x+s*.3,cy+s*.05,0.3);Q('M'+(x-s*.35)+' '+(cy+s*.05)+' Q'+x+' '+(cy+s*.4)+' '+(x+s*.35)+' '+(cy+s*.05)+' Z');});break;
+    case 'bulb':Q('M'+(cx-s*.25)+' '+(cy+s*.45)+' C'+(cx-s*.3)+' '+(cy+s*.1)+' '+(cx-s*.65)+' '+(cy-s*.1)+' '+(cx-s*.65)+' '+(cy-s*.45)+' C'+(cx-s*.65)+' '+(cy-s*.95)+' '+(cx+s*.65)+' '+(cy-s*.95)+' '+(cx+s*.65)+' '+(cy-s*.45)
+      +' C'+(cx+s*.65)+' '+(cy-s*.1)+' '+(cx+s*.3)+' '+(cy+s*.1)+' '+(cx+s*.25)+' '+(cy+s*.45));L(cx-s*.25,cy+s*.6,cx+s*.25,cy+s*.6,0.3);L(cx-s*.2,cy+s*.75,cx+s*.2,cy+s*.75,0.3);
+      [[-1.05,-.45],[1.05,-.45],[0,-1.25],[-.8,-1.05],[.8,-1.05]].forEach(function(q){L(cx+q[0]*s*.82,cy+q[1]*s*.82,cx+q[0]*s*.98,cy+q[1]*s*.98,0.2);});break;
+    case 'gear':{var gp='';for(var i=0;i<16;i++){var a1=i/16*Math.PI*2,rr=i%2?s*.62:s*.85;gp+=(i?' L':'M')+(cx+Math.cos(a1)*rr).toFixed(1)+' '+(cy+Math.sin(a1)*rr).toFixed(1)+' L'+(cx+Math.cos(a1+Math.PI/16)*rr).toFixed(1)+' '+(cy+Math.sin(a1+Math.PI/16)*rr).toFixed(1);}Q(gp+' Z');C(cx,cy,s*.26);break;}
+    case 'hourglass':L(cx-s*.6,cy-s*.9,cx+s*.6,cy-s*.9);L(cx-s*.6,cy+s*.9,cx+s*.6,cy+s*.9);Q('M'+(cx-s*.5)+' '+(cy-s*.9)+' C'+(cx-s*.5)+' '+(cy-s*.3)+' '+(cx-s*.08)+' '+(cy-s*.15)+' '+(cx-s*.08)+' '+cy+' C'+(cx-s*.08)+' '+(cy+s*.15)+' '+(cx-s*.5)+' '+(cy+s*.3)+' '+(cx-s*.5)+' '+(cy+s*.9));
+      Q('M'+(cx+s*.5)+' '+(cy-s*.9)+' C'+(cx+s*.5)+' '+(cy-s*.3)+' '+(cx+s*.08)+' '+(cy-s*.15)+' '+(cx+s*.08)+' '+cy+' C'+(cx+s*.08)+' '+(cy+s*.15)+' '+(cx+s*.5)+' '+(cy+s*.3)+' '+(cx+s*.5)+' '+(cy+s*.9));
+      Q('M'+(cx-s*.35)+' '+(cy+s*.85)+' Q'+cx+' '+(cy+s*.4)+' '+(cx+s*.35)+' '+(cy+s*.85));break;
+    case 'flag':L(cx-s*.6,cy+s,cx-s*.6,cy-s);Q('M'+(cx-s*.6)+' '+(cy-s*.9)+' C'+(cx-s*.2)+' '+(cy-s*1.1)+' '+(cx+s*.2)+' '+(cy-s*.6)+' '+(cx+s*.8)+' '+(cy-s*.85)+' L'+(cx+s*.8)+' '+(cy-s*.05)+' C'+(cx+s*.2)+' '+(cy+s*.2)+' '+(cx-s*.2)+' '+(cy-s*.3)+' '+(cx-s*.6)+' '+(cy-s*.1));break;
+    case 'coin':C(cx-s*.2,cy+s*.1,s*.7,s*.7);C(cx-s*.2,cy+s*.1,s*.52,s*.52,0.5);d.push(bdCircle(cx+s*.5,cy-s*.55,s*.4,s*.4,0.6));Q('M'+(cx-s*.35)+' '+(cy-s*.15)+' C'+(cx-s*.05)+' '+(cy-s*.3)+' '+(cx+s*.05)+' '+(cy+s*.05)+' '+(cx-s*.2)+' '+(cy+s*.1)+' C'+(cx-s*.45)+' '+(cy+s*.15)+' '+(cx-s*.35)+' '+(cy+s*.45)+' '+(cx-s*.05)+' '+(cy+s*.35));L(cx-s*.2,cy-s*.3,cx-s*.2,cy+s*.5,0.2);break;
+    case 'chart':L(cx-s*.9,cy+s*.8,cx+s*.9,cy+s*.8);L(cx-s*.9,cy+s*.8,cx-s*.9,cy-s*.9);
+      [[-.55,.35],[-.1,-.05],[.35,-.55]].forEach(function(q){var x=cx+q[0]*s;Q('M'+x+' '+(cy+s*.8)+' L'+x+' '+(cy+q[1]*s)+' L'+(x+s*.3)+' '+(cy+q[1]*s)+' L'+(x+s*.3)+' '+(cy+s*.8));});
+      d.push.apply(d,bdArrowD(cx-s*.7,cy-s*.1,cx+s*.85,cy-s*.95));break;
     default:C(cx,cy,s*.6);
   }
   return d;
@@ -16663,6 +16740,13 @@ function bdIcon(name,cx,cy,s){
 function bdMeasure(f){
   switch(f.t){
     case 'title':return bdWrap(f.text,36,BD_W-40).length*40+6;
+    case 'timeline':return f.items.reduce(function(h,it){return h+Math.max(1,bdWrap(it.text,22,BD_W-150).length)*26+30;},10);
+    case 'person':return 190;
+    case 'quote':return bdWrap(f.text,27,BD_W-90).length*33+62;
+    case 'cycle':return 300;
+    case 'pyramid':return f.levels.length*62+20;
+    case 'scheme':return 360;
+
     case 'node':{var lab=f.label?bdWrap(f.label,24,BD_W-60).length*27:0;
       if(f.icon&&f.inside&&f.inside.length)return Math.max(170,f.inside.length*40+20)+lab;
       return 172+lab;}
@@ -16680,7 +16764,7 @@ function bdLinesH(s){return (s.lines||[]).reduce(function(h,t){return h+bdWrap(t
 function bdDraw(cam,it,dur){
   var f=it.f,y=it.y,cx=BD_W/2,paths=[],texts=[],W=BD_COL.white,
     P=function(d,c,w){paths.push({d:d,c:c||W,w:w||3});},
-    T=function(x,yy,t,size,c,anchor,weight){texts.push({x:x,y:yy,t:t,s:size,c:c||W,a:anchor||'middle',w:weight||600});};
+    T=function(x,yy,t,size,c,anchor,weight){texts.push({x:x,y:yy,t:t,s:size,c:c||W,a:anchor||'middle',w:weight||600});},fills=[];
   BD_SEED=Math.round(y*7+3);
   var col=function(c){return BD_COL[c]||W;};
   switch(f.t){
@@ -16719,8 +16803,59 @@ function bdDraw(cam,it,dur){
     case 'formula':{var fl=bdWrap(f.text,30,BD_W-40),fy=y+38+(fl.length-1)*36;fl.forEach(function(l,k){T(cx,y+38+k*36,l,30,BD_COL.yellow,'middle',700);});P(bdLine(cx-130,fy+16,cx+130,fy+14,1.5),BD_COL.yellow,2.6);P(bdLine(cx-120,fy+22,cx+120,fy+21,1.5),BD_COL.yellow,2);break;}
     case 'question':{var qs=bdWrap(f.text,25,BD_W-84),hq=qs.length*30+24;
       bdBox(26,y,BD_W-52,hq).forEach(function(d){P(d,BD_COL.blue,2.6);});T(BD_W-40,y+28,'?',34,BD_COL.blue,'middle',700);qs.forEach(function(l,k){T(cx-8,y+33+k*30,l,25,BD_COL.blue,'middle',700);});break;}
+    case 'timeline':{var yy=y+18,x0=92;
+      f.items.forEach(function(e,k){var ls=bdWrap(e.text,22,BD_W-150),h=Math.max(1,ls.length)*26+30;
+        P(bdCircle(x0,yy+6,8,8,0.5),k===f.items.length-1?BD_COL.pink:BD_COL.yellow,3.2);
+        if(k<f.items.length-1)P(bdLine(x0,yy+16,x0,yy+h-4,0.8),W,2.4);
+        T(x0-18,yy+14,e.date,24,BD_COL.yellow,'end',700);
+        ls.forEach(function(l,q){T(x0+22,yy+14+q*26,l,22,W,'start');});yy+=h;});
+      break;}
+    case 'person':{var pcx=86,pcy=y+92;
+      P(bdCircle(pcx,pcy,72,72,1.4),BD_COL.blue,2.6);
+      bdIcon('person',pcx,pcy+6,52).forEach(function(d){P(d,W,3);});
+      T(176,y+62,f.name,30,BD_COL.yellow,'start',700);
+      if(f.years)T(176,y+94,f.years,21,W,'start');
+      if(f.role)bdWrap(f.role,21,BD_W-190).forEach(function(l,k){T(176,y+124+k*25,l,21,BD_COL.blue,'start',700);});
+      break;}
+    case 'quote':{var ql=bdWrap(f.text,27,BD_W-90);
+      T(30,y+52,'«',64,BD_COL.yellow,'start',700);
+      ql.forEach(function(l,k){T(72,y+36+k*33,l,27,W,'start',700);});
+      if(f.author){P(bdLine(BD_W-150,y+ql.length*33+32,BD_W-128,y+ql.length*33+32,0.4),BD_COL.yellow,2.4);T(BD_W-120,y+ql.length*33+38,f.author,23,BD_COL.yellow,'start',700);}
+      break;}
+    case 'cycle':{var n=f.nodes.length,R=74,ccy=y+150,cs=[BD_COL.blue,BD_COL.yellow,BD_COL.pink,BD_COL.green],gap=0.5;
+      f.nodes.forEach(function(t,k){var a=-Math.PI/2+k/n*Math.PI*2,a2=a+Math.PI*2/n,
+          lx=cx+Math.cos(a)*(R+62)*1.15,ly=ccy+Math.sin(a)*(R+44);
+        var ls=bdWrap(t,21,120);ls.forEach(function(l,q){T(lx,ly+7-(ls.length-1)*11+q*23,l,21,cs[k%4],'middle',700);});
+        var pts=[];for(var q=0;q<=12;q++){var aa=a+gap+(a2-a-2*gap)*q/12;pts.push((cx+Math.cos(aa)*R*1.25).toFixed(1)+' '+(ccy+Math.sin(aa)*R).toFixed(1));}
+        P('M'+pts.join(' L'),W,2.4);
+        var ae=a2-gap,ex=cx+Math.cos(ae)*R*1.25,ey=ccy+Math.sin(ae)*R,tx=-Math.sin(ae)*R*1.25,ty=Math.cos(ae)*R,ang=Math.atan2(ty,tx);
+        P(bdLine(ex,ey,ex-11*Math.cos(ang-0.5),ey-11*Math.sin(ang-0.5),0.4),W,2.4);P(bdLine(ex,ey,ex-11*Math.cos(ang+0.5),ey-11*Math.sin(ang+0.5),0.4),W,2.4);});
+      if(f.center)bdWrap(f.center,22,110).forEach(function(l,k,arr){T(cx,ccy+8-(arr.length-1)*12+k*24,l,22,W,'middle',700);});
+      break;}
+    case 'pyramid':{var nL=f.levels.length,top=y+10,H=nL*62,base=BD_W-60,cs2=[BD_COL.pink,BD_COL.yellow,BD_COL.blue,BD_COL.green,BD_COL.orange];
+      P('M'+cx+' '+top+' L'+(cx+base/2)+' '+(top+H)+' L'+(cx-base/2)+' '+(top+H)+' Z',W,2.8);
+      f.levels.forEach(function(t,k){var yb=top+(k+1)*62;if(k<nL-1){var hw=base/2*(k+1)/nL;P(bdLine(cx-hw,yb,cx+hw,yb,0.6),W,2.2);}
+        var ty=top+(k+1)*62-16,hw2=base/2*(k+0.75)/nL;
+        var ls=bdWrap(t,k?21:19,Math.max(70,hw2*2-10));ls.slice(0,2).forEach(function(l,q){T(cx,ty-(Math.min(ls.length,2)-1)*11+q*22,l,k?21:19,cs2[k%5],'middle',700);});});
+      break;}
+    case 'scheme':{var S=BD_SCHEMES[f.name];if(!S)break;var sx0=cx-150,sy0=y+8;
+      var hl=f.highlight||[];
+      S.parts.forEach(function(p){var on=hl.indexOf(p.id)>=0;
+        if(on&&p.fill)fills.push({d:p.d.map?p.d.join(' '):p.d,c:BD_COL[p.hc||'pink']});
+        if(p.c==='none'&&!on)return;(p.d.map?p.d:[p.d]).forEach(function(dd){P(dd,on?BD_COL[p.hc||'pink']:(p.c?BD_COL[p.c]:W),on?3.6:2.6);});});
+      (S.flow||[]).forEach(function(a){if(f.flow===false)return;bdArrowD(a[0],a[1],a[2],a[3]).forEach(function(dd){P(dd,BD_COL[a[4]]||W,2.2);});});
+      (S.labels||[]).forEach(function(l){var on=hl.indexOf(l.id)>=0;if(l.hide&&!on)return;var part=S.parts.find(function(p){return p.id===l.id;})||{},big=!!l.big;
+        T(l.x,l.y+(big?8:0),l.t,big?(on?28:24):(on?21:19),on?BD_COL[part.hc||'pink']:(big?W:'rgba(244,241,232,.8)'),l.a||'middle',700);});
+      (f.notes||[]).forEach(function(n){var L=S.labels.find(function(l){return l.id===n.id;});if(!L)return;
+        var nx=(n.side==='left'?24:BD_W-24)-sx0,ny=n.y||L.y+70;var lt=n.side==='left';P(bdLine(L.x+(lt?-14:14),L.y-6,lt?nx+70:nx-70,ny-24,0.8),BD_COL.yellow,2);
+        bdWrap(n.text,20,118).forEach(function(q,k){T(nx,ny+k*22,q,20,BD_COL.yellow,lt?'start':'end',700);});});
+      paths.forEach(function(p){p.d=bdShift(p.d,sx0,sy0);});fills.forEach(function(p){p.d=bdShift(p.d,sx0,sy0,1);});
+      texts.forEach(function(t){t.x+=sx0;t.y+=sy0;});
+      break;}
   }
   var g=document.createElementNS('http://www.w3.org/2000/svg','g');cam.appendChild(g);var ox=it.x||0;if(ox)g.setAttribute('transform','translate('+ox+' 0)');
+  fills.forEach(function(p){var e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p.d);e.setAttribute('fill',p.c);e.setAttribute('fill-opacity','.18');e.setAttribute('stroke','none');g.appendChild(e);
+    if(dur){e.style.opacity=0;bdTimer(function(){e.style.transition='opacity .6s';e.style.opacity=1;},dur*0.5);}});
   var nT=texts.reduce(function(s,t){return s+t.t.length;},0)||1,pd=dur?dur*0.5/Math.max(paths.length,1):0,td=dur?dur*0.5:0,t0=0,now=performance.now();
   paths.forEach(function(p){
     var e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p.d);e.setAttribute('fill','none');e.setAttribute('stroke',p.c);
@@ -16737,6 +16872,197 @@ function bdDraw(cam,it,dur){
     t0+=per;
   });
 }
+// путь схемы → на место на доске; лёгкое дрожание руки, чтобы схема была «мелом», как остальное
+function bdShift(d,dx,dy,still){return String(d).replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,function(m,a,b){
+  return (+a+dx+(still?0:bdJ(0.7))).toFixed(1)+' '+(+b+dy+(still?0:bdJ(0.7))).toFixed(1);});}
+// эллипс/круг кривыми (без дуг: так путь можно сдвигать и «дрожать»)
+function bdE(cx,cy,rx,ry){var k=0.5523,ox=rx*k,oy=(ry==null?rx:ry)*k;ry=ry==null?rx:ry;var f=function(v){return (+v).toFixed(1);};
+  return 'M '+f(cx-rx)+' '+f(cy)+' C '+f(cx-rx)+' '+f(cy-oy)+' '+f(cx-ox)+' '+f(cy-ry)+' '+f(cx)+' '+f(cy-ry)+' C '+f(cx+ox)+' '+f(cy-ry)+' '+f(cx+rx)+' '+f(cy-oy)+' '+f(cx+rx)+' '+f(cy)
+   +' C '+f(cx+rx)+' '+f(cy+oy)+' '+f(cx+ox)+' '+f(cy+ry)+' '+f(cx)+' '+f(cy+ry)+' C '+f(cx-ox)+' '+f(cy+ry)+' '+f(cx-rx)+' '+f(cy+oy)+' '+f(cx-rx)+' '+f(cy);}
+// схемы органов: рамка 300×340, части с id — ИИ называет id, часть подсвечивается и подписывается крупно
+var BD_SCHEMES={
+  heart:{title:'Сердце',
+    parts:[
+      {id:'outline',d:'M 40 112 Q 40 84 70 84 L 230 84 Q 260 84 260 112 L 260 196 Q 258 262 158 318 Q 42 262 40 196 Z',c:'white'},
+      {id:'septum',d:'M 150 84 L 150 312',c:'white'},
+      {id:'av',d:'M 40 170 L 260 170',c:'white'},
+      {id:'ra',d:'M 44 112 Q 44 88 70 88 L 146 88 L 146 166 L 44 166 Z',fill:1,hc:'blue',c:'white'},
+      {id:'la',d:'M 154 88 L 230 88 Q 256 88 256 112 L 256 166 L 154 166 Z',fill:1,hc:'pink',c:'white'},
+      {id:'rv',d:'M 44 174 L 146 174 L 146 306 Q 50 256 44 196 Z',fill:1,hc:'blue',c:'white'},
+      {id:'lv',d:['M 154 174 L 256 174 L 256 196 Q 254 258 154 312 Z','M 166 186 L 244 186 L 244 198 Q 240 246 166 290 Z'],fill:1,hc:'pink',c:'white'},
+      {id:'svc',d:['M 62 84 L 62 26','M 84 84 L 84 26'],hc:'blue',c:'blue'},
+      {id:'pa',d:['M 112 84 C 112 50 98 36 70 30','M 134 84 C 134 40 112 14 72 10'],hc:'blue',c:'blue'},
+      {id:'aorta',d:['M 164 84 C 164 34 184 18 214 18 C 246 18 262 36 262 64','M 186 84 C 186 52 198 40 214 40 C 232 40 240 50 240 66'],hc:'pink',c:'pink'},
+      {id:'pv',d:['M 300 112 L 258 112','M 300 140 L 258 140'],hc:'pink',c:'pink'},
+      {id:'tricuspid',d:['M 82 164 L 94 178','M 108 164 L 96 178'],c:'yellow',hc:'yellow'},
+      {id:'mitral',d:['M 192 164 L 204 178','M 218 164 L 206 178'],c:'yellow',hc:'yellow'}
+    ],
+    labels:[{id:'ra',x:96,y:136,t:'ПП',big:1},{id:'la',x:206,y:136,t:'ЛП',big:1},{id:'rv',x:100,y:226,t:'ПЖ',big:1},{id:'lv',x:206,y:226,t:'ЛЖ',big:1},
+            {id:'svc',x:42,y:52,t:'полая вена',a:'end'},{id:'pa',x:58,y:14,t:'лёгочный ствол',a:'end'},
+            {id:'aorta',x:270,y:20,t:'аорта',a:'start'},{id:'pv',x:266,y:168,t:'из лёгких',a:'start'},
+            {id:'tricuspid',x:95,y:194,t:'трёхстворч.',hide:1},{id:'mitral',x:205,y:194,t:'митральный',hide:1}],
+    flow:[[73,40,73,104,'blue'],[95,150,95,198,'blue'],[124,240,124,104,'blue'],[296,126,268,126,'pink'],[205,150,205,198,'pink'],[176,250,176,104,'pink']]
+  },
+  nephron:{title:'Нефрон',
+    parts:[
+      {id:'capsule',d:'M 104 52 C 88 24 36 22 26 64 C 16 108 60 128 92 112 C 100 108 104 100 106 92',fill:0,c:'white',hc:'yellow'},
+      {id:'glomerulus',d:'M 46 70 C 44 50 66 46 70 62 C 72 46 94 50 88 68 C 100 80 84 96 72 86 C 66 100 44 96 48 82 C 36 82 36 70 46 70',c:'pink',hc:'pink'},
+      {id:'afferent',d:['M -20 40 L 48 58','M -20 54 L 44 68'],c:'pink',hc:'pink'},
+      {id:'efferent',d:['M 44 84 L -20 100','M 48 94 L -20 114'],c:'pink',hc:'pink'},
+      {id:'proximal',d:'M 106 72 C 124 40 140 100 154 66 C 166 38 186 70 172 112',c:'white',hc:'yellow'},
+      {id:'loop',d:'M 172 112 L 172 286 C 172 314 204 314 204 286 L 204 152',c:'white',hc:'yellow'},
+      {id:'distal',d:'M 204 152 C 204 120 240 132 230 104 C 222 80 248 66 262 86',c:'white',hc:'yellow'},
+      {id:'collecting',d:['M 262 30 L 262 330','M 278 30 L 278 330'],c:'blue',hc:'blue'}
+    ],
+    labels:[{id:'glomerulus',x:66,y:150,t:'клубочек'},{id:'capsule',x:46,y:14,t:'капсула'},{id:'proximal',x:150,y:30,t:'проксимальный'},
+            {id:'loop',x:188,y:334,t:'петля Генле'},{id:'distal',x:228,y:54,t:'дистальный'},{id:'collecting',x:270,y:18,t:'собират.'},
+            {id:'afferent',x:-22,y:30,t:'приносящая',a:'start',hide:1},{id:'efferent',x:-22,y:132,t:'выносящая',a:'start',hide:1}],
+    flow:[[160,180,160,260,'yellow'],[216,260,216,180,'yellow'],[290,200,290,290,'blue']]
+  },
+  lungs:{title:'Лёгкие',
+    parts:[
+      {id:'trachea',d:['M 140 0 L 140 92','M 160 0 L 160 92','M 140 24 L 160 24','M 140 46 L 160 46','M 140 68 L 160 68'],c:'white',hc:'yellow'},
+      {id:'bronchi',d:['M 140 92 L 100 132','M 160 92 L 200 132','M 100 132 L 80 176','M 100 132 L 112 184','M 200 132 L 220 176','M 200 132 L 188 184','M 80 176 L 66 214','M 220 176 L 236 214'],c:'white',hc:'yellow'},
+      {id:'right',d:'M 126 74 C 64 62 26 146 28 246 C 28 290 84 296 128 272 Z',fill:1,c:'blue',hc:'blue'},
+      {id:'left',d:'M 174 74 C 236 62 274 146 272 246 C 272 290 216 296 172 272 L 176 232 C 196 222 196 196 176 188 Z',fill:1,c:'blue',hc:'blue'},
+      {id:'alveoli',d:[bdE(64,224,8),bdE(52,232,7),bdE(76,234,7),bdE(62,240,7)],c:'pink',hc:'pink'},
+      {id:'diaphragm',d:'M 14 306 C 90 268 210 268 286 306',c:'yellow',hc:'yellow'}
+    ],
+    labels:[{id:'trachea',x:172,y:30,t:'трахея',a:'start'},{id:'bronchi',x:276,y:70,t:'бронхи',a:'start'},
+            {id:'right',x:72,y:118,t:'правое'},{id:'left',x:228,y:118,t:'левое'},{id:'alveoli',x:20,y:270,t:'альвеолы',a:'start'},
+            {id:'diaphragm',x:150,y:320,t:'диафрагма'}],
+    flow:[[150,-10,150,60,'yellow']]
+  },
+  neuron:{title:'Нейрон и синапс',
+    parts:[
+      {id:'dendrites',d:['M 38 62 L 12 40','M 24 50 L 20 30','M 36 98 L 10 120','M 60 50 L 58 22','M 52 108 L 42 136'],c:'white',hc:'yellow'},
+      {id:'soma',d:bdE(62,80,30),fill:1,c:'white',hc:'yellow'},
+      {id:'nucleus',d:bdE(62,80,10),c:'white',hc:'pink'},
+      {id:'axon',d:'M 92 80 L 262 80',c:'white',hc:'yellow'},
+      {id:'myelin',d:['M 112 72 L 140 72 C 146 72 146 88 140 88 L 112 88 C 106 88 106 72 112 72','M 156 72 L 184 72 C 190 72 190 88 184 88 L 156 88 C 150 88 150 72 156 72','M 200 72 L 228 72 C 234 72 234 88 228 88 L 200 88 C 194 88 194 72 200 72'],c:'blue',hc:'blue'},
+      {id:'terminal',d:['M 262 80 L 282 64','M 262 80 L 286 80','M 262 80 L 282 96',bdE(286,62,5),bdE(290,80,5),bdE(286,98,5)],c:'white',hc:'yellow'},
+      {id:'link',d:'M 280 108 L 230 170',c:'white'},
+      {id:'presynaptic',d:'M 70 172 C 70 236 110 268 150 268 C 190 268 230 236 230 172',c:'white',hc:'yellow'},
+      {id:'vesicles',d:[bdE(118,218,9),bdE(150,234,9),bdE(182,218,9),bdE(150,202,9)],c:'pink',hc:'pink'},
+      {id:'cleft',d:[bdE(130,282,2.5),bdE(150,286,2.5),bdE(170,282,2.5),bdE(142,292,2.5),bdE(160,292,2.5)],c:'pink',hc:'yellow'},
+      {id:'postsynaptic',d:'M 70 306 C 120 296 180 296 230 306',c:'white',hc:'yellow'},
+      {id:'receptors',d:['M 120 300 L 120 292 M 116 288 L 120 292 L 124 288','M 150 298 L 150 290 M 146 286 L 150 290 L 154 286','M 180 300 L 180 292 M 176 288 L 180 292 L 184 288'],c:'green',hc:'green'}
+    ],
+    labels:[{id:'dendrites',x:10,y:20,t:'дендриты',a:'start'},{id:'soma',x:96,y:128,t:'тело',a:'start'},{id:'axon',x:186,y:62,t:'аксон'},
+            {id:'myelin',x:170,y:108,t:'миелин'},{id:'vesicles',x:236,y:214,t:'пузырьки',a:'start'},{id:'cleft',x:236,y:286,t:'щель',a:'start'},
+            {id:'receptors',x:236,y:318,t:'рецепторы',a:'start'},{id:'presynaptic',x:46,y:200,t:'синапс',a:'end'}],
+    flow:[[100,40,250,40,'yellow']]
+  },
+  cell:{title:'Клетка',
+    parts:[
+      {id:'membrane',d:bdE(150,172,140,150),fill:0,c:'white',hc:'yellow'},
+      {id:'nucleus',d:bdE(132,150,50,44),fill:1,c:'blue',hc:'blue'},
+      {id:'nucleolus',d:bdE(140,146,14,12),c:'blue',hc:'pink'},
+      {id:'er',d:['M 186 112 C 202 124 190 140 206 152 C 222 164 210 180 226 192','M 198 102 C 216 116 204 134 222 146 C 238 158 226 174 242 186'],c:'yellow',hc:'yellow'},
+      {id:'ribosomes',d:[bdE(194,120,2.5),bdE(204,148,2.5),bdE(214,176,2.5),bdE(210,110,2.5),bdE(228,150,2.5)],c:'yellow',hc:'yellow'},
+      {id:'mito',d:[bdE(86,250,34,17),'M 60 250 L 68 242 L 76 258 L 84 242 L 92 258 L 100 242 L 108 258 L 114 250',bdE(220,74,28,14),'M 198 74 L 206 66 L 214 82 L 222 66 L 230 82 L 238 74'],c:'pink',hc:'pink'},
+      {id:'golgi',d:['M 182 230 C 204 246 236 246 256 230','M 186 244 C 206 258 234 258 252 244','M 192 258 C 210 270 230 270 246 258'],c:'green',hc:'green'},
+      {id:'lysosome',d:[bdE(56,176,13),bdE(52,172,2),bdE(60,180,2)],c:'orange',hc:'orange'}
+    ],
+    labels:[{id:'nucleus',x:120,y:204,t:'ядро'},{id:'nucleolus',x:140,y:150,t:'ядрышко',hide:1},{id:'mito',x:92,y:226,t:'митохондрия'},
+            {id:'er',x:194,y:100,t:'ЭПС',a:'end'},{id:'golgi',x:220,y:292,t:'Гольджи'},{id:'lysosome',x:56,y:206,t:'лизосома'},
+            {id:'membrane',x:150,y:14,t:'мембрана'},{id:'ribosomes',x:250,y:110,t:'рибосомы',a:'start',hide:1}],
+    flow:[]
+  },
+  eye:{title:'Глаз',
+    parts:[
+      {id:'sclera',d:'M 80 92 C 116 56 210 46 254 90 C 296 132 296 214 254 252 C 210 294 116 286 80 250',c:'white',hc:'yellow'},
+      {id:'cornea',d:'M 80 92 C 40 120 40 222 80 250',c:'blue',hc:'blue'},
+      {id:'iris',d:['M 88 104 L 88 146','M 88 196 L 88 238'],c:'green',hc:'green'},
+      {id:'lens',d:bdE(104,171,13,32),fill:1,c:'yellow',hc:'yellow'},
+      {id:'retina',d:'M 172 70 C 262 76 288 152 276 196 C 266 240 226 268 172 272',c:'pink',hc:'pink'},
+      {id:'nerve',d:['M 282 150 L 326 140','M 282 192 L 326 202'],c:'yellow',hc:'yellow'},
+      {id:'vitreous',d:bdE(190,171,52,56),fill:1,c:'none',hc:'blue'}
+    ],
+    labels:[{id:'cornea',x:22,y:278,t:'роговица',a:'start'},{id:'iris',x:88,y:84,t:'радужка'},{id:'lens',x:104,y:228,t:'хрусталик'},
+            {id:'retina',x:234,y:52,t:'сетчатка'},{id:'nerve',x:316,y:232,t:'нерв',a:'end'},{id:'vitreous',x:196,y:216,t:'стекловидное'}],
+    flow:[[-30,150,96,166,'yellow'],[-30,192,96,176,'yellow'],[112,168,270,174,'yellow']]
+  },
+  brain:{title:'Головной мозг',
+    parts:[
+      {id:'frontal',d:'M 146 38 C 88 34 24 92 30 170 L 64 178 C 92 164 112 156 128 150 Z',fill:1,c:'white',hc:'blue'},
+      {id:'parietal',d:'M 146 38 C 180 34 206 40 224 50 L 230 150 C 210 150 196 150 188 152 L 128 150 Z',fill:1,c:'white',hc:'yellow'},
+      {id:'occipital',d:'M 224 50 C 270 70 296 118 290 168 C 286 192 272 208 252 220 L 230 150 Z',fill:1,c:'white',hc:'green'},
+      {id:'temporal',d:'M 64 178 C 92 164 112 156 128 150 L 188 152 L 230 150 L 252 220 L 212 230 C 190 250 150 262 112 250 C 82 242 64 214 64 178 Z',fill:1,c:'white',hc:'pink'},
+      {id:'cerebellum',d:['M 206 234 C 222 264 264 270 288 242 C 294 222 278 212 254 222 Z','M 222 244 C 240 252 262 250 278 236','M 230 256 C 246 262 264 258 276 248'],fill:1,c:'white',hc:'orange'},
+      {id:'stem',d:['M 188 242 L 194 330','M 214 238 L 220 330'],c:'white',hc:'yellow'}
+    ],
+    labels:[{id:'frontal',x:82,y:112,t:'лобная'},{id:'parietal',x:182,y:100,t:'теменная'},{id:'occipital',x:294,y:92,t:'затылоч.',a:'start'},
+            {id:'temporal',x:160,y:206,t:'височная'},{id:'cerebellum',x:248,y:290,t:'мозжечок'},{id:'stem',x:228,y:322,t:'ствол',a:'start'}],
+    flow:[]
+  },
+  gi:{title:'Пищеварение',
+    parts:[
+      {id:'esophagus',d:['M 150 0 L 150 72','M 162 0 L 162 72'],c:'white',hc:'yellow'},
+      {id:'liver',d:'M 22 82 C 56 58 136 62 146 84 C 136 122 96 144 36 152 C 14 142 10 102 22 82 Z',fill:1,c:'orange',hc:'orange'},
+      {id:'stomach',d:'M 150 72 C 150 92 160 98 186 92 C 240 82 262 118 248 150 C 234 180 192 182 168 172 C 156 168 148 176 140 182 L 132 172 C 140 160 156 154 166 158',fill:0,c:'pink',hc:'pink'},
+      {id:'small',d:'M 86 232 C 126 220 204 220 226 238 C 200 254 104 248 88 264 C 112 280 204 272 228 286 C 200 302 122 296 102 300',c:'yellow',hc:'yellow'},
+      {id:'large',d:'M 56 316 L 56 214 C 56 206 62 202 70 202 L 238 202 C 246 202 252 208 252 216 L 252 300 C 252 314 238 318 222 314 L 172 306',c:'green',hc:'green'},
+      {id:'rectum',d:'M 172 306 C 160 312 156 322 156 340',c:'green',hc:'green'}
+    ],
+    labels:[{id:'esophagus',x:172,y:22,t:'пищевод',a:'start'},{id:'liver',x:76,y:112,t:'печень'},{id:'stomach',x:206,y:134,t:'желудок'},
+            {id:'small',x:158,y:262,t:'тонкая',hide:1},{id:'large',x:150,y:194,t:'толстая кишка'},{id:'rectum',x:166,y:338,t:'прямая',a:'start'}],
+    flow:[[156,10,156,60,'yellow']]
+  },
+  sarcomere:{title:'Саркомер',
+    parts:[
+      {id:'z',d:['M 20 60 L 28 80 L 12 100 L 28 120 L 12 140 L 28 160 L 12 180 L 20 200','M 280 60 L 288 80 L 272 100 L 288 120 L 272 140 L 288 160 L 272 180 L 280 200'],c:'yellow',hc:'yellow'},
+      {id:'actin',d:['M 20 82 L 124 82','M 20 112 L 124 112','M 20 142 L 124 142','M 20 172 L 124 172','M 280 82 L 176 82','M 280 112 L 176 112','M 280 142 L 176 142','M 280 172 L 176 172'],c:'blue',hc:'blue'},
+      {id:'myosin',d:['M 76 97 L 224 97','M 76 127 L 224 127','M 76 157 L 224 157','M 84 97 L 78 89 M 100 97 L 94 89 M 116 97 L 110 89 M 216 97 L 222 89 M 200 97 L 206 89 M 184 97 L 190 89','M 84 127 L 78 119 M 100 127 L 94 119 M 116 127 L 110 119 M 216 127 L 222 119 M 200 127 L 206 119 M 184 127 L 190 119','M 84 157 L 78 149 M 100 157 L 94 149 M 116 157 L 110 149 M 216 157 L 222 149 M 200 157 L 206 149 M 184 157 L 190 149'],c:'pink',hc:'pink'},
+      {id:'m',d:'M 150 66 L 150 194',c:'white',hc:'yellow'}
+    ],
+    labels:[{id:'z',x:20,y:42,t:'Z-диск'},{id:'m',x:150,y:50,t:'M-линия'},{id:'actin',x:60,y:226,t:'актин'},{id:'myosin',x:150,y:226,t:'миозин'}],
+    flow:[[36,260,110,260,'pink'],[264,260,190,260,'pink']]
+  },
+  joint:{title:'Сустав',
+    parts:[
+      {id:'bone_top',d:'M 110 0 L 110 118 C 88 128 88 158 116 158 C 136 150 164 150 184 158 C 212 158 212 128 190 118 L 190 0',c:'white',hc:'yellow'},
+      {id:'bone_bottom',d:'M 110 340 L 110 222 C 94 212 94 190 118 186 L 182 186 C 206 190 206 212 190 222 L 190 340',c:'white',hc:'yellow'},
+      {id:'cartilage',d:['M 96 150 C 130 166 170 166 204 150','M 98 194 C 130 184 170 184 202 194'],c:'blue',hc:'blue'},
+      {id:'cavity',d:'M 100 162 C 130 172 170 172 200 162 L 200 186 C 170 178 130 178 100 186 Z',fill:1,c:'none',hc:'blue'},
+      {id:'capsule',d:['M 84 106 C 50 136 50 208 84 238','M 216 106 C 250 136 250 208 216 238'],c:'pink',hc:'pink'},
+      {id:'ligament',d:['M 70 96 L 70 248','M 230 96 L 230 248'],c:'yellow',hc:'yellow'}
+    ],
+    labels:[{id:'bone_top',x:150,y:60,t:'кость'},{id:'cartilage',x:262,y:150,t:'хрящ',a:'start'},{id:'cavity',x:262,y:180,t:'полость',a:'start'},
+            {id:'capsule',x:38,y:150,t:'капсула',a:'end'},{id:'ligament',x:38,y:250,t:'связка',a:'end'},{id:'bone_bottom',x:150,y:290,t:'кость',hide:1}],
+    flow:[]
+  },
+  skin:{title:'Кожа',
+    parts:[
+      {id:'epidermis',d:'M 0 40 C 50 34 100 46 150 40 C 200 34 250 46 300 40 L 300 82 C 260 74 240 94 200 82 C 160 70 140 94 100 82 C 60 70 40 90 0 80 Z',fill:1,c:'white',hc:'yellow'},
+      {id:'dermis',d:'M 0 80 C 40 90 60 70 100 82 C 140 94 160 70 200 82 C 240 94 260 74 300 82 L 300 220 L 0 220 Z',fill:1,c:'white',hc:'pink'},
+      {id:'hypodermis',d:'M 0 220 L 300 220 L 300 330 L 0 330 Z',fill:1,c:'white',hc:'orange'},
+      {id:'fat',d:[bdE(40,262,20,16),bdE(88,256,20,16),bdE(136,266,20,16),bdE(184,258,20,16),bdE(232,266,20,16),bdE(276,256,18,16),bdE(62,300,20,16),bdE(112,302,20,16),bdE(160,300,20,16),bdE(208,302,20,16),bdE(256,300,20,16)],c:'orange',hc:'orange'},
+      {id:'hair',d:['M 90 -6 C 92 30 96 60 96 160','M 82 122 C 78 176 114 176 110 122'],c:'white',hc:'yellow'},
+      {id:'sebaceous',d:bdE(122,112,10,12),c:'yellow',hc:'yellow'},
+      {id:'sweat',d:'M 222 40 L 222 172 C 200 172 200 198 222 198 C 244 198 244 176 224 180',c:'blue',hc:'blue'},
+      {id:'vessels',d:['M 0 196 C 80 186 160 206 300 192','M 0 206 C 80 198 160 216 300 202'],c:'pink',hc:'pink'}
+    ],
+    labels:[{id:'epidermis',x:150,y:66,t:'эпидермис'},{id:'dermis',x:160,y:140,t:'дерма'},{id:'hypodermis',x:150,y:352,t:'подкожная клетчатка'},
+            {id:'hair',x:82,y:24,t:'волос',a:'end'},{id:'sweat',x:236,y:126,t:'потовая',a:'start'},{id:'sebaceous',x:140,y:116,t:'сальная',a:'start',hide:1},
+            {id:'vessels',x:10,y:186,t:'сосуды',a:'start',hide:1}],
+    flow:[]
+  },
+  ear:{title:'Ухо',
+    parts:[
+      {id:'outer',d:'M 40 52 C -4 64 -6 176 26 206 C 40 220 48 196 42 180 C 28 152 36 108 60 98',c:'white',hc:'yellow'},
+      {id:'canal',d:['M 50 118 L 136 118','M 50 150 L 136 150'],c:'white',hc:'yellow'},
+      {id:'drum',d:'M 136 110 C 148 128 148 142 136 160',c:'pink',hc:'pink'},
+      {id:'ossicles',d:['M 146 132 L 158 120 L 164 134','M 164 134 L 176 126 L 180 142','M 180 142 L 192 136 L 194 152 L 184 152'],c:'yellow',hc:'yellow'},
+      {id:'cochlea',d:'M 244 186 C 244 178 256 178 256 188 C 256 202 234 204 232 188 C 230 168 262 166 266 188 C 270 214 226 220 222 188 C 218 160 270 152 276 188',c:'green',hc:'green'},
+      {id:'canals',d:['M 214 158 C 190 118 220 88 240 108 C 254 122 236 148 226 158','M 236 158 C 250 98 290 104 280 138 C 274 158 256 160 250 158','M 222 128 C 232 88 272 78 274 116'],c:'blue',hc:'blue'},
+      {id:'tube',d:['M 172 162 L 222 280','M 186 158 L 238 276'],c:'white',hc:'yellow'}
+    ],
+    labels:[{id:'outer',x:16,y:36,t:'ушная раковина',a:'start'},{id:'canal',x:94,y:176,t:'слух. проход'},{id:'drum',x:138,y:96,t:'перепонка',a:'end'},
+            {id:'ossicles',x:176,y:110,t:'косточки',hide:1},{id:'cochlea',x:262,y:234,t:'улитка',a:'start'},{id:'canals',x:256,y:76,t:'каналы'},{id:'tube',x:210,y:300,t:'слуховая труба',a:'end'}],
+    flow:[[-20,134,40,134,'yellow']]
+  }
+};
 window.addEventListener('resize',function(){BD.vw=null;if(BD.view==='play'&&BD.board)bdFit();});
 // ---------- вход на доску: главная, тренажёр, конспект ----------
 function bdHomeCard(){
@@ -16877,10 +17203,12 @@ vpWall=function(why){
   why=why||'info';
   if(v.plus&&!v.staff){vxManage();return;}
   var t=VX_TXT[why]||VX_TXT.info,bank=0;try{bank=getQS().length;}catch(e){}
-  var wk=why==='board'&&v.board_week;
+  var wk=why==='board'&&v.board_week&&v.board_limit>0;
   if(wk)t=['Доска на этой неделе всё','Бесплатно — '+(v.board_limit||1)+' объяснение в неделю. С Vita+ — до '+v.plus_board+' каждый день.'];
+  if(why==='board'&&!v.plus&&!v.board_limit)t=['Свой вопрос — с Vita+','Без подписки — 4 примера на главном экране доски. С Vita+ — до '+v.plus_board+' объяснений каждый день на любую тему.'];
   var ring={q:[v.q_limit,v.q_limit],ex:[v.ex_limit,v.ex_limit],board:[v.board_limit,v.board_limit],ask:[v.ask_limit,v.ask_limit]}[why];
   var daily=why==='q'||why==='ex'||why==='board'||why==='ask';
+  if(why==='board'&&!v.plus&&!v.board_limit){ring=null;daily=false;}   // свой вопрос без подписки: ждать нечего
   var h='<div class="vx-hero">'+(ring?vxRing(ring[0],ring[1]):vxGem('big float'))+'<h2>'+t[0]+'</h2><p>'+t[1]+'</p></div>'
     +vxBen(why,v)
     +'<details class="vx-more"><summary>Сравнить с бесплатным'+vxIc('chevron-down')+'</summary>'+vpCompare(v,bank)+'</details>'
