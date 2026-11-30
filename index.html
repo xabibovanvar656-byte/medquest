@@ -3740,6 +3740,22 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 .an-cta{position:fixed;bottom:12px;z-index:40;display:none;pointer-events:none}
 #pg-answers.on .an-cta{display:flex}
 .an-cta .btn{pointer-events:auto;width:100%;height:52px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
+/* ===== Рейтинг: месяц / всё время ===== */
+.lb-per{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:14px;background:var(--bg3);margin:0 0 8px}
+.lb-per button{height:38px;border:none;border-radius:11px;background:transparent;color:var(--tx2);font:600 14.5px var(--f);cursor:pointer}
+.lb-per button.on{background:var(--bg2);color:var(--tx);box-shadow:0 2px 0 var(--edge)}
+.lb-per-note{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--tx2);margin:0 2px 12px}
+.lb-per-note i{font-size:15px;color:var(--tx3)}
+.lb-win{background:var(--bg2);border-radius:18px;box-shadow:0 3px 0 var(--edge);padding:12px 12px 10px;margin-bottom:14px}
+.lb-win-h{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--tx);margin:0 2px 10px}
+.lb-win-h i{font-size:18px;color:var(--am)}
+.lb-win-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lb-win-it{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:4px 2px;border:none;background:transparent;color:var(--tx);font-family:var(--f);cursor:pointer}
+.lb-win-av{position:relative;display:block}
+.lb-win-av>b{position:absolute;right:-4px;bottom:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bg3);color:var(--tx);font-size:11.5px;font-weight:600;display:grid;place-items:center;border:2px solid var(--bg2)}
+.lb-win-it.p1 .lb-win-av>b{background:var(--am);color:#3A2700}
+.lb-win-n{max-width:100%;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-win-s{font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -3990,7 +4006,7 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
   <div id="progH"></div>
 </div>
 <div id="pg-leaderboard" class="page">
-  <div class="ph"><div class="pt">Рейтинг</div><div class="ps">Рейтинг по точности</div></div>
+  <div class="ph"><div class="pt">Рейтинг</div><div class="ps">Точность, решённые вопросы, экзамены и дуэли</div></div>
   <div id="lbList"></div>
 </div>
 <div id="pg-duels" class="page">
@@ -4892,7 +4908,7 @@ function vQLoadingUi(on,failed){
     :failed?'<span style="color:var(--am)">Вопросы не загрузились</span> <button type="button" class="btn bgh" style="padding:4px 10px;font-size:13px" onclick="vQRetry()">Повторить</button>':'';
 }
 function vQRetry(){vQLoadingUi(true);VQB.p=null;vLoadQuestions().then(function(ok){vQLoadingUi(false,!ok);if(ok)vQAfterLoad();});}
-function vQAfterLoad(){try{renderHome();}catch(e){}try{if(typeof renderTests==='function'&&document.querySelector('#pg-tests.on'))renderTests();}catch(e){}try{updNotifBadges();}catch(e){}}
+function vQAfterLoad(){try{exqFlush();}catch(e){}try{renderHome();}catch(e){}try{if(typeof renderTests==='function'&&document.querySelector('#pg-tests.on'))renderTests();}catch(e){}try{updNotifBadges();}catch(e){}}
 async function init(){
   if(window.__tgReady&&!window.Telegram){try{await window.__tgReady;}catch(e){}}
   tgInit();
@@ -5017,6 +5033,12 @@ async function loadProg(){
 }
 
 async function saveProg(qid,ok,src){   // src: 'exam' | 'duel' — эти ответы не входят в дневной лимит тренажёра
+  var row=saveProgLocal(qid,ok,src);
+  if(!row)return;
+  try{await sbUps('progress',row,'user_email,question_id');}catch(e){}
+}
+// локальная часть ответа: счётчики, интервалы, монеты; возвращает строку для сервера (или null, если не вошли)
+function saveProgLocal(qid,ok,src){
   var p=S.prog[qid]||{c:0,a:0,streak:0,interval:0};
   p.c+=ok?1:0;p.a+=1;
   p.streak=ok?((p.streak||0)+1):0;
@@ -5040,13 +5062,48 @@ async function saveProg(qid,ok,src){   // src: 'exam' | 'duel' — эти отв
   // +1 монета ТОЛЬКО за первое верное решение вопроса (защита от фарма повторами)
   if(ok&&p.c===1&&p.a<=2)addCoins(1);
   sv();
-  if(!dbOK||!S.user)return;
+  if(!dbOK||!S.user)return null;
   var row={user_email:S.user.email,question_id:qid,correct_count:p.c,attempt_count:p.a,streak:p.streak,due_date:p.due,interval_days:p.interval,updated_at:new Date().toISOString()};
   if(src&&VITA_UW!==false)row.src=src;
-  try{await sbUps('progress',row,'user_email,question_id');}catch(e){}
+  return row;
+}
+// ===== Очередь сохранения экзамена: результат показываем сразу, ответы уходят на сервер в фоне =====
+// Если приложение закрыли до конца — оставшееся дошлётся при следующем открытии.
+var EXQ_KEY='vitaExQ',EXQ_RUN=false;
+function exqLoad(){try{return JSON.parse(localStorage.getItem(EXQ_KEY)||'[]')||[];}catch(e){return [];}}
+function exqSave(q){try{if(q.length)localStorage.setItem(EXQ_KEY,JSON.stringify(q));else localStorage.removeItem(EXQ_KEY);}catch(e){}}
+window.addEventListener('online',function(){exqFlush();});
+setTimeout(function(){exqFlush();},3000);   // при открытии приложения дослать то, что не ушло в прошлый раз
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')exqFlush();});
+function exqAdd(items){if(!items.length)return;exqSave(exqLoad().concat(items));exqFlush();}
+async function exqFlush(){
+  if(EXQ_RUN)return;
+  var q=exqLoad();if(!q.length)return;
+  if(!dbOK||!S.user){setTimeout(exqFlush,5000);return;}   // вход ещё восстанавливается — попробуем чуть позже
+  EXQ_RUN=true;
+  var me=S.user.email,left=[],idx=0;
+  // чужие строки (другой аккаунт на этом телефоне) не отправляем от своего имени
+  var foreign=q.filter(function(it){return it&&it.b&&it.b.user_email&&it.b.user_email!==me;});   // дошлются, когда войдёт их владелец
+  q=q.filter(function(it){return it&&it.b&&(!it.b.user_email||it.b.user_email===me);});
+  var send=function(it){
+    return (it.t==='progress'?sbUps('progress',it.b,'user_email,question_id'):sbPost(it.t,it.b)).then(function(){return true;},function(e){
+      var st=e&&e.status;
+      // ошибка запроса (лимит, нет доступа) — повтор не поможет; сеть или сервер — повторим позже
+      return !!(st&&st>=400&&st<500&&st!==408&&st!==429);
+    });
+  };
+  var worker=async function(){
+    while(idx<q.length){var it=q[idx++];var done=await send(it);if(!done)left.push(it);}
+  };
+  try{await Promise.all([worker(),worker(),worker(),worker()]);}catch(e){}
+  // пока отправляли, могли добавиться новые — сохраняем их вместе с неотправленными
+  var added=exqLoad().filter(function(it){return q.indexOf(it)<0&&!q.some(function(x){return JSON.stringify(x)===JSON.stringify(it);});});
+  exqSave(left.concat(added).concat(foreign));
+  EXQ_RUN=false;
+  if(left.length)setTimeout(exqFlush,30000);else if(added.filter(function(it){return !it.b.user_email||it.b.user_email===me;}).length)exqFlush();
 }
 
-async function saveExam(score,total,subj,mins){
+function saveExam(score,total,subj,mins){   // локально; возвращает запись для очереди отправки
   var d=new Date().toLocaleDateString('ru-RU');
   S.hist.unshift({date:d,score:score,total:total,subj:subj,mins:mins});sv();
   // Монеты за экзамен: только при результате 70%+, и максимум 2 раза в день (защита от фарма пересдачами)
@@ -5058,8 +5115,8 @@ async function saveExam(score,total,subj,mins){
     addCoins(10);
     localStorage.setItem(examCoinKey,(earnedToday+1).toString());
   }
-  if(!dbOK||!S.user)return;
-  try{await sbPost('exam_history',{user_email:S.user.email,score:score,total:total,subject:subj,mins:mins,exam_date:d});}catch(e){}
+  if(!dbOK||!S.user)return null;
+  return {t:'exam_history',b:{user_email:S.user.email,score:score,total:total,subject:subj,mins:mins,exam_date:d}};
 }
 
 function renderAuthHdr(){
@@ -7954,16 +8011,22 @@ async function exFinish(){
   var pct=Math.round(score/EXP.length*100);
   var spent=Math.round((+document.getElementById('exT').value*60-EXsecs)/60);
   var subj=document.getElementById('exS').value;
-  // Записываем результат КАЖДОГО вопроса в прогресс (чтобы ошибки попадали в статистику и «Мои ошибки»)
+  // Записываем результат КАЖДОГО вопроса в прогресс (чтобы ошибки попадали в статистику и «Мои ошибки»).
+  // Локально — сразу, на сервер — в фоне: студент не ждёт, пока уйдут 25 запросов подряд.
+  var outq=[],byId={};
   for(var k=0;k<EXP.length;k++){
     var q=EXP[k];
     var origId=q._orig?q._orig.id:q.id;
     var answered=EXA[q.id];
     var wasCorrect=(answered===q.a);
     // только если студент отвечал на вопрос
-    if(answered!==undefined)await saveProg(origId,wasCorrect,'exam');
+    if(answered!==undefined){var row=saveProgLocal(origId,wasCorrect,'exam');if(row)byId[origId]=row;}
   }
-  await saveExam(score,EXP.length,subj,spent);
+  // один вопрос мог попасться дважды — на сервер уходит последняя (итоговая) строка
+  Object.keys(byId).forEach(function(id){outq.push({t:'progress',b:byId[id]});});
+  var exRow=saveExam(score,EXP.length,subj,spent);
+  if(exRow)outq.push(exRow);
+  exqAdd(outq);
   document.getElementById('exRun').style.display='none';document.getElementById('exRes').style.display='';
   var passed=pct>=70;
   var hero=document.getElementById('exHero');
@@ -8041,10 +8104,15 @@ function renderProg(){
   }).join('');
 }
 
-var LB_CACHE=null,LB_TIME=0;
+var LB_CACHE=null,LB_TIME=0,LB_PERIOD='month',LB_NOPERIOD=false,LB_PC={};
+try{if(localStorage.getItem('vitaLbP')==='all')LB_PERIOD='all';}catch(e){}
+function lbSetPeriod(p){if(p===LB_PERIOD)return;LB_PERIOD=p;try{localStorage.setItem('vitaLbP',p);}catch(e){}
+  var c=LB_PC[p];LB_CACHE=c?c.d:null;LB_TIME=c?c.t:0;renderLB();}
 async function renderLB(){
   if(!CUSTOM_ITEMS.length&&dbOK)await loadCustomItems();
   var lb=document.getElementById('lbList');
+  var per=LB_NOPERIOD?'all':LB_PERIOD;
+  if(LB_CACHE&&LB_CACHE.period!==per&&LB_CACHE.srv){LB_CACHE=null;}
   // Кеш 30 сек — чтобы не тормозило
   if(LB_CACHE&&Date.now()-LB_TIME<30000){renderLBList(LB_CACHE);return;}
   lb.innerHTML='<div style="color:var(--tx3);padding:10px">Загрузка рейтинга...</div>';
@@ -8052,14 +8120,21 @@ async function renderLB(){
   // новая база: сервер сам считает баллы и отдаёт топ-10 + моё место — один маленький запрос
   if(dbOK&&VITA_LBTOP!==false){
     try{
-      var top=await sbRpc('leaderboard_top',{p_token:vReadToken(),p_top:LB_TOP});
+      var top=null;
+      if(!LB_NOPERIOD){
+        try{top=await sbRpc('leaderboard_top',{p_token:vReadToken(),p_top:LB_TOP,p_period:per});}
+        catch(eP){if(!eP.missing)throw eP;LB_NOPERIOD=true;per='all';}   // старая база без месячного рейтинга
+      }
+      if(!top)top=await sbRpc('leaderboard_top',{p_token:vReadToken(),p_top:LB_TOP});
       if(top&&top.top){
         VITA_LBTOP=true;
         var conv=function(t){return {name:t.name,email:t.email,avatar:t.avatar||'',frame:t.frame||'',frames:t.frames||'',owned_items:t.owned_items||'',profile_bg:t.profile_bg||'',priv:!!t.priv,acc:t.acc,solved:t.solved,score:t.score,ex:t.ex,duelWins:t.wins,pos:t.pos,isMe:S.user&&t.email===S.user.email};};
         var ranked=top.top.map(conv),notYet=[];
         if(top.me){if(top.prev)ranked.push(conv(top.prev));ranked.push(conv(top.me));}
         if(top.soon&&S.user)notYet.push({name:S.user.name,solved:+top.soon.solved||0,isMe:true});
-        LB_CACHE={ranked:ranked,notYet:notYet,total:top.total||ranked.length,srv:true};LB_TIME=Date.now();
+        LB_CACHE={ranked:ranked,notYet:notYet,total:top.total||ranked.length,srv:true,period:top.period==='month'?'month':'all',
+                  min:+top.min||50,ends:top.ends||'',month:top.month||'',winners:top.winners||[],wmonth:top.winners_month||''};LB_TIME=Date.now();
+        LB_PC[LB_CACHE.period]={d:LB_CACHE,t:LB_TIME};
         renderLBList(LB_CACHE);return;
       }
     }catch(eT){if(eT.missing)VITA_LBTOP=false;}
@@ -8139,11 +8214,36 @@ function lbRowBg(e){
   return {layer:'',hasBg:false};
 }
 var LB_TOP=10,VITA_LBTOP=null;   // в рейтинге только топ-10 и своё место; VITA_LBTOP=false — база без leaderboard_top
+var LB_MN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+var LB_MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+function lbHead(data){
+  if(!data.srv||LB_NOPERIOD)return '';
+  var mi=data.month?+data.month.slice(5,7)-1:new Date().getMonth();
+  var mName=LB_MN[mi].charAt(0).toUpperCase()+LB_MN[mi].slice(1);
+  var h='<div class="lb-per" role="tablist" aria-label="Период рейтинга">'
+    +'<button type="button" role="tab" aria-selected="'+(data.period==='month')+'" class="'+(data.period==='month'?'on':'')+'" onclick="lbSetPeriod(\'month\')">'+mName+'</button>'
+    +'<button type="button" role="tab" aria-selected="'+(data.period==='all')+'" class="'+(data.period==='all'?'on':'')+'" onclick="lbSetPeriod(\'all\')">За всё время</button></div>';
+  if(data.period==='month'){
+    var left=data.ends?Math.max(0,Math.floor((new Date(data.ends).getTime()-Date.now())/86400000)):0;
+    var nx=LB_MG[(mi+1)%12];
+    h+='<div class="lb-per-note"><i class="ti ti-refresh" aria-hidden="true"></i>Обнулится 1 '+nx+(left>0?' · осталось '+left+' '+vplural(left,'день','дня','дней'):' · сегодня последний день')+'</div>';
+    var w=data.winners||[];
+    if(w.length){
+      var wm=data.wmonth?LB_MG[+data.wmonth.slice(5,7)-1]:'';
+      h+='<div class="lb-win"><div class="lb-win-h"><i class="ti ti-crown" aria-hidden="true"></i>Победители '+esc(wm)+'</div><div class="lb-win-row">'
+        +w.map(function(e){return '<button type="button" class="lb-win-it p'+e.pos+'" onclick="viewProfile(\''+encodeURIComponent(e.email)+'\')"><span class="lb-win-av">'+renderAvatar(e,40)+'<b>'+e.pos+'</b></span><span class="lb-win-n">'+esc(String(e.name||'').split(' ')[0])+'</span><span class="lb-win-s">'+e.score+'</span></button>';}).join('')
+        +'</div></div>';
+    }
+  }
+  return h;
+}
 function renderLBList(data){
   var lb=document.getElementById('lbList');
   var ranked=data.ranked||[],notYet=data.notYet||[];
-  if(!ranked.length&&!notYet.length){lb.innerHTML='<div class="lb-empty"><div class="lb-empty-ic"><i class="ti ti-trophy"></i></div><div>Пока нет участников</div></div>';return;}
-  var html='';
+  var MIN=data.min||50,isM=data.period==='month';
+  var head=lbHead(data);
+  if(!ranked.length&&!notYet.length){lb.innerHTML=head+'<div class="lb-empty"><div class="lb-empty-ic"><i class="ti ti-trophy"></i></div><div>'+(isM?'В этом месяце пока никто не решил '+MIN+' вопросов. Стань первым':'Пока нет участников')+'</div></div>';return;}
+  var html=head;
 
   // ===== ПОДИУМ ТОП-3 =====
   if(ranked.length>=3){
@@ -8206,13 +8306,14 @@ function renderLBList(data){
         +'<span>'+(lead>0?'Отрыв от второго места: '+lead+' '+vplural(lead,'очко','очка','очков')+'.':'Второе место идёт вровень с тобой.')+' Не сбавляй темп.</span></div></div>';
     }
   }else{
-    html+='<div class="lb-empty"><div class="lb-empty-ic"><i class="ti ti-target"></i></div><div>Никто не решил 50+ вопросов. Будь первым!</div></div>';
+    html+='<div class="lb-empty"><div class="lb-empty-ic"><i class="ti ti-target"></i></div><div>'+(isM?'В этом месяце пока никто не решил '+MIN+' вопросов. Стань первым':'Пока никто не решил '+MIN+' вопросов. Стань первым')+'</div></div>';
   }
 
   // ===== ВЫ ПОКА НЕ В РЕЙТИНГЕ =====
   var me=notYet.filter(function(e){return e.isMe;})[0];
   if(me){
-    html+='<div class="lb-you-soon"><div class="lb-ys-ic"><i class="ti ti-rocket"></i></div><div><b>Ты почти в рейтинге!</b><div class="lb-ys-sub">Решено '+me.solved+'/50 · ещё '+(50-me.solved)+' до таблицы лидеров</div></div></div>';
+    var lft=Math.max(1,MIN-me.solved);
+    html+='<div class="lb-you-soon"><div class="lb-ys-ic"><i class="ti ti-target-arrow"></i></div><div><b>'+(isM?'Попади в рейтинг месяца':'Ты почти в рейтинге')+'</b><div class="lb-ys-sub">'+(isM?'Решено в этом месяце ':'Решено ')+me.solved+' из '+MIN+' · ещё '+lft+' '+vplural(lft,'вопрос','вопроса','вопросов')+' до таблицы лидеров</div></div></div>';
   }
   lb.innerHTML=html;
 }
@@ -9062,7 +9163,7 @@ function admCodeState(k){
 }
 function admCodeLinks(code){
   var web=location.origin+location.pathname+'?code='+code;
-  if(!/^https?:/.test(web))web='https://xabibovanvar656-byte.github.io/medquest?code='+code;
+  if(!/^https?:/.test(web))web=location.origin+location.pathname+'?code='+code;   // адрес сайта, где бы он ни жил
   return {web:web,tg:'https://t.me/'+(S.tgBot||VITA_BOT_NAME)+'?start=g_'+code};
 }
 function admCodesCard(){
