@@ -3840,6 +3840,20 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 .ac-rate{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 12px;border:1px solid var(--bor);border-radius:14px;background:var(--bg2);font-size:14px;color:var(--tx2)}
 .ac-rate b{color:var(--tx)}
 @media(max-width:360px){.ac-mini{grid-template-columns:1fr 1fr}.ac-mini>div:last-child{grid-column:span 2}.ac-k-n{width:46%}.ac-k-bar{display:none}}
+
+/* ИИ-помощник в «Расходах на ИИ» */
+.ac-ag span{display:flex;align-items:center;gap:6px;min-width:0}
+.ac-ag .ti{font-size:18px;color:var(--bl);flex-shrink:0}
+.ac-seg.three{grid-template-columns:1fr 1fr 1fr}
+.ac-seg.three button{font-size:13px;padding:0 4px}
+.ac-agp{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--tx2)}
+.ac-agbtn{width:100%;margin:10px 0 14px}
+.ac-agl{padding:12px 14px;border:1px solid var(--bor);border-radius:14px;background:var(--bg2)}
+.ac-agl small{display:block;margin-bottom:6px;font-size:12px;color:var(--tx3)}
+.ac-agt{font-size:14px;line-height:1.5;color:var(--tx);overflow-wrap:anywhere;max-height:46vh;overflow:auto}
+.ac-agt b{display:block;margin:12px 0 4px}
+.ac-agt b:first-child{margin-top:0}
+.ac-agt p{margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -15481,7 +15495,7 @@ function vpCompare(v,bank){
   var rows=[
     ['Деканатские тесты',v.q_limit+' в день',inf],
     ['Объяснения ИИ',v.ex_limit+' в день',inf],
-    ['Объяснение на доске',(v.board_limit||0)+' в день','<b>'+v.plus_board+' в день</b>'],
+    ['Объяснение на доске',(v.board_limit||0)+(v.board_week?' в неделю':' в день'),'<b>'+v.plus_board+' в день</b>'],
     ['Подробно на доске',no,yes],
     ['Спросить ИИ',v.ask_limit+' в день','<b>'+v.plus_ask+' в день</b>'],
     ['Разбор фото, PDF и Word',no,v.plus_file>0?yes:no],
@@ -15581,7 +15595,7 @@ function vpPlanCard(id,v,bank){
   var items=plus?[Y('Деканатские тесты <b>без лимита</b>'),Y('Объяснение ИИ <b>к каждому вопросу</b>'),Y('Объяснение на доске — <b>'+v.plus_board+' в день</b>, кратко и <b>подробно</b>'),Y('Спросить ИИ — <b>'+v.plus_ask+' в день</b>, голосом и с фото'),
       v.plus_file>0?Y('Разбор фото, PDF и Word из лекций'):'',Y('Свои тесты из скриншотов — <b>'+v.plus_imp+' вопросов в месяц</b>'),Y('Значок ✦ в рейтинге и золотое кольцо в профиле'),
       v.gift?Y('<b>+'+v.gift+' монет</b> в подарок за оплату'):''].join('')
-    :[Y('Деканатские тесты — '+v.q_limit+' в день'),Y('Объяснения ИИ — '+v.ex_limit+' в день'),Y('Спросить ИИ — '+v.ask_limit+' в день'),Y('Объяснение на доске — '+(v.board_limit||0)+' в день, только кратко'),Y('Экзамен по билетам и дуэли'),
+    :[Y('Деканатские тесты — '+v.q_limit+' в день'),Y('Объяснения ИИ — '+v.ex_limit+' в день'),Y('Спросить ИИ — '+v.ask_limit+' в день'),Y('Объяснение на доске — '+(v.board_limit||0)+(v.board_week?' в неделю':' в день')+', только кратко'),Y('Экзамен по билетам и дуэли'),
       N('Разбор фото и файлов'),N('Свои тесты — только '+(v.imp_limit||0)+' вопросов на пробу'),N('Значок ✦ и подарочные монеты')].join('');
   return '<div class="vp-plan '+id+(on?' on':'')+'" role="radio" aria-checked="'+on+'" tabindex="0" onclick="vpSel(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();vpSel(\''+id+'\');}">'
     +'<div class="vp-ph"><span class="vp-pic" aria-hidden="true">'+(plus?'✦':'<i class="ti ti-user"></i>')+'</span>'
@@ -15699,7 +15713,7 @@ async function vpaRender(){
       +vpaF('vpaUzs','Цена, сум',c.price_uzs)+vpaF('vpaStars','Цена, звёзд',c.price_stars,'Студент платит ≈ 200–250 сум за звезду')+vpaF('vpaDays','На сколько дней',c.days)
       +vpaF('vpaTrial','Вопросов на пробу',c.trial_q,'Один раз, с первого захода')+vpaF('vpaDq','Потом вопросов в день',c.daily_q)+vpaF('vpaDex','Объяснений ИИ в день',c.daily_ex)
       +vpaF('vpaFa','«Спросить ИИ» бесплатно, в день',c.free_ask)+vpaF('vpaPa','«Спросить ИИ» с Vita+, в день',c.plus_ask)+vpaF('vpaPf','Файлов в день с Vita+',c.plus_file,'Бесплатным файлы недоступны')
-      +vpaF('vpaFi','Свои тесты бесплатно, вопросов',c.free_imp,'Один раз, на пробу')+vpaF('vpaPi','Свои тесты с Vita+, в месяц',c.plus_imp)+(c.free_board!=null?vpaF('vpaFb','Доска бесплатно, в день',c.free_board)+vpaF('vpaPb','Доска с Vita+, в день',c.plus_board,'Одно объяснение — около 300–900 сум'):'')+(c.plus_gift!=null?vpaF('vpaGift','Монет в подарок за оплату',c.plus_gift,'За звёзды и карту; за бесплатную выдачу — нет'):'')+'</div>'
+      +vpaF('vpaFi','Свои тесты бесплатно, вопросов',c.free_imp,'Один раз, на пробу')+vpaF('vpaPi','Свои тесты с Vita+, в месяц',c.plus_imp)+(c.free_board!=null?vpaF('vpaFb','Доска бесплатно, в неделю',c.free_board)+vpaF('vpaPb','Доска с Vita+, в день',c.plus_board,'Одно объяснение — около 300–900 сум'):'')+(c.plus_gift!=null?vpaF('vpaGift','Монет в подарок за оплату',c.plus_gift,'За звёзды и карту; за бесплатную выдачу — нет'):'')+'</div>'
       +'<div class="vpa-grid two">'+vpaF('vpaCard','Номер карты для переводов',c.card_number.replace(/(\d{4})(?=\d)/g,'$1 '),'Пусто — оплата картой скрыта, останутся только звёзды')+vpaF('vpaHold','Имя на карте',c.card_holder,'Студент сверит его при переводе','')+'</div>'
       +'<div class="bc-foot"><span class="bc-cnt" id="vpaMsg" aria-live="polite"></span><button type="button" class="btn bbl" id="vpaSave" onclick="vpaSave()">Сохранить</button></div></div>';
   }
@@ -16132,7 +16146,8 @@ function bdBattery(){
   var left=Math.max(0,v.board_limit-v.board_used),pc=v.board_limit?Math.round(left/v.board_limit*100):0;
   b.hidden=false;b.className='bd-bat'+(left?'':' empty');
   b.innerHTML='<span class="bd-bar"><span style="width:'+pc+'%"></span></span><b>'+left+'</b><small>из '+v.board_limit+'</small>';
-  b.setAttribute('aria-label','Осталось объяснений сегодня: '+left+' из '+v.board_limit);
+  b.setAttribute('aria-label','Осталось объяснений '+(v.board_week?'на этой неделе':'сегодня')+': '+left+' из '+v.board_limit);
+  b.title=v.board_week?'Бесплатно — '+v.board_limit+' в неделю, обновится в понедельник':'';
 }
 async function bdMic(){
   // голос → текст (Groq), как в «Спросить ИИ»
@@ -16217,10 +16232,11 @@ function bdFail(msg){
 }
 function bdLimit(j){
   BD.view='wait';BD.el.className='bd-v-play';VP_AT=0;try{vpLoad(true);}catch(e){}
-  var n=j.limit||0,more=!j.plus&&j.enabled&&j.plus_limit>n;
+  var n=j.limit||0,more=!j.plus&&j.enabled&&j.plus_limit>n,wk=!!j.week;
   BD.el.innerHTML='<div class="bd-top">'+bdBackBtn()+'</div>'
-    +'<div class="bd-wait">'+bdMascot('sad')+'<b>Доска на сегодня всё</b>'
-    +'<small>Сегодня ты посмотрел '+n+' из '+n+'. Завтра будут новые. Уже готовые объяснения и твоя история открываются бесплатно.</small>'
+    +'<div class="bd-wait">'+bdMascot('sad')+'<b>'+(wk?'Доска на этой неделе всё':'Доска на сегодня всё')+'</b>'
+    +'<small>'+(wk?'Бесплатно — '+n+' '+vplural(n,'объяснение','объяснения','объяснений')+' в неделю. Новое — через '+vxUntil(j.reset)+', в понедельник. '
+      :'Сегодня ты посмотрел '+n+' из '+n+'. Завтра будут новые. ')+'Уже готовые объяснения и твоя история открываются бесплатно.</small>'
     +'<button type="button" class="bd-big" onclick="bdHistory()">Мои объяснения</button>'
     +(more?'<button type="button" class="bd-big gold" onclick="vpWall(\'board\')">Vita+ — до '+j.plus_limit+' в день</button>':'')+'</div>';
 }
@@ -16777,6 +16793,11 @@ function vxIc(n,c){return '<i class="ti ti-'+n+'"'+(c?' style="color:'+c+'"':'')
 function vxGem(cls){return '<span class="vx-gem'+(cls?' '+cls:'')+'" aria-hidden="true">'+vxIc('crown')+'</span>';}
 function vxDaysLeft(v){return v&&v.until?Math.max(1,Math.ceil((new Date(v.until)-Date.now())/864e5)):0;}
 function vxDay(){var t=new Date(Date.now()+5*3600e3);return t.toISOString().slice(0,10);}
+function vxUntil(iso){ // сколько осталось до даты: «3 д 5 ч» / «5 ч 20 мин»
+  var ms=Date.parse(iso||'')-Date.now();if(!(ms>0))return vxReset();
+  var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/3600e3),m=Math.floor(ms%3600e3/60e3);
+  return (d?d+'\u00a0д\u00a0'+h+'\u00a0ч':(h?h+'\u00a0ч ':'')+m+'\u00a0мин');
+}
 function vxReset(){ // до полуночи по Ташкенту
   var now=Date.now(),t=new Date(now+5*3600e3),ms=864e5-((t.getUTCHours()*3600+t.getUTCMinutes()*60+t.getUTCSeconds())*1e3),h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60e3);
   return (h?h+' ч ':'')+m+' мин';
@@ -16846,13 +16867,15 @@ vpWall=function(why){
   why=why||'info';
   if(v.plus&&!v.staff){vxManage();return;}
   var t=VX_TXT[why]||VX_TXT.info,bank=0;try{bank=getQS().length;}catch(e){}
+  var wk=why==='board'&&v.board_week;
+  if(wk)t=['Доска на этой неделе всё','Бесплатно — '+(v.board_limit||1)+' объяснение в неделю. С Vita+ — до '+v.plus_board+' каждый день.'];
   var ring={q:[v.q_limit,v.q_limit],ex:[v.ex_limit,v.ex_limit],board:[v.board_limit,v.board_limit],ask:[v.ask_limit,v.ask_limit]}[why];
   var daily=why==='q'||why==='ex'||why==='board'||why==='ask';
   var h='<div class="vx-hero">'+(ring?vxRing(ring[0],ring[1]):vxGem('big float'))+'<h2>'+t[0]+'</h2><p>'+t[1]+'</p></div>'
     +vxBen(why,v)
     +'<details class="vx-more"><summary>Сравнить с бесплатным'+vxIc('chevron-down')+'</summary>'+vpCompare(v,bank)+'</details>'
     +'<div class="vx-stick">'+vxPayBlock(v,'Продолжить с Vita+')
-    +(daily?'<p class="vx-later">или подожди — бесплатно снова через <b>'+vxReset()+'</b></p>':'<button type="button" class="vx-skip" onclick="closeModal()">Остаться на бесплатном</button>')+'</div>';
+    +(daily?'<p class="vx-later">или подожди — бесплатно снова через <b>'+(wk?vxUntil(v.board_reset):vxReset())+'</b></p>':'<button type="button" class="vx-skip" onclick="closeModal()">Остаться на бесплатном</button>')+'</div>';
   vpShell(h);try{playSound('tap');}catch(e){}
 };
 // подписка уже есть: срок, что использовано сегодня, продление, ответы на частые вопросы
@@ -17415,9 +17438,9 @@ var AC={d:null,scope:'today',rate:11900};
 function acSum(micro){var s=Math.round(micro/1e6*AC.rate/10)*10;return vpSum(s)+' сум';}
 function acUsd(micro){var d=micro/1e6;return '$'+(d>=100?d.toFixed(0):d>=10?d.toFixed(1):d.toFixed(2));}
 function acDay(iso,short){var d=new Date(iso+'T00:00:00');return d.toLocaleDateString('ru-RU',short?{day:'numeric',month:'short'}:{day:'numeric',month:'long'});}
-var AC_ICON={board:'chalkboard',explain:'bulb',ask:'message-question',askf:'file-text',mytest:'photo-plus',lesson:'book',conspect:'notebook',quiz:'list-check',bot:'robot',compare:'arrows-diff',other:'dots'};
-var AC_LABEL={board:'Доска',explain:'Объяснения',ask:'Спросить ИИ',askf:'Файлы к вопросам',mytest:'Свои тесты',lesson:'Конспекты',conspect:'Конспекты группы',quiz:'Тесты по темам',bot:'Бот',compare:'Сверка',other:'Другое'};
-var AC_SHORT={board:'доска',explain:'объяснения',ask:'вопросы',askf:'файлы',mytest:'свои тесты',lesson:'конспекты',conspect:'конспекты группы',quiz:'тесты по темам',bot:'бот',compare:'сверка',other:'другое'};
+var AC_ICON={agent:'sparkles',board:'chalkboard',explain:'bulb',ask:'message-question',askf:'file-text',mytest:'photo-plus',lesson:'book',conspect:'notebook',quiz:'list-check',bot:'robot',compare:'arrows-diff',other:'dots'};
+var AC_LABEL={agent:'ИИ-помощник',board:'Доска',explain:'Объяснения',ask:'Спросить ИИ',askf:'Файлы к вопросам',mytest:'Свои тесты',lesson:'Конспекты',conspect:'Конспекты группы',quiz:'Тесты по темам',bot:'Бот',compare:'Сверка',other:'Другое'};
+var AC_SHORT={agent:'помощник',board:'доска',explain:'объяснения',ask:'вопросы',askf:'файлы',mytest:'свои тесты',lesson:'конспекты',conspect:'конспекты группы',quiz:'тесты по темам',bot:'бот',compare:'сверка',other:'другое'};
 function acCard(c){   // короткая карточка на экране Vita+
   if(!c)return '';
   return '<h3 class="bc-h">Расходы на ИИ</h3><button type="button" class="ac-entry" onclick="acOpen()"><span class="ac-entry-ic" aria-hidden="true"><i class="ti ti-chart-bar"></i></span>'
@@ -17428,7 +17451,9 @@ async function acOpen(){
   box.innerHTML='<div class="ac"><div class="ac-hd"><button type="button" class="ac-bk" onclick="vpaRender()" aria-label="Назад"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><h2>Расходы на ИИ</h2></div><div class="bc-empty">Загрузка…</div></div>';
   try{AC.d=await vRpc('admin_ai_cost',{p_token:vAdminToken(),p_days:30});}
   catch(e){box.querySelector('.bc-empty').textContent=e.missing?'Сначала выполните security_v28.sql в Supabase':(e.message||'Не загрузилось');return;}
-  AC.rate=+AC.d.rate||11900;acRender();
+  AC.rate=+AC.d.rate||11900;
+  try{AC.ag=await vRpc('admin_agent',{p_token:vAdminToken()});}catch(e){AC.ag=null;}   // нет v29 — строки помощника просто не будет
+  acRender();
   try{box.scrollIntoView({block:'start'});}catch(e){}
 }
 function acRender(){
@@ -17465,6 +17490,7 @@ function acRender(){
     :'<div class="bc-empty">'+(AC.scope==='today'?'Сегодня студенты ИИ не использовали':'Нет данных')+'</div>';
   // курс
   h+='<div class="ac-rate"><span>Курс: <b>'+vpSum(AC.rate)+' сум</b> за $1</span>'+(d.super?'<button type="button" class="btn bgh bsm" onclick="acRateEdit()">Изменить</button>':'')+'</div>'
+    +(AC.ag?'<div class="ac-rate ac-ag"><span><i class="ti ti-sparkles" aria-hidden="true"></i>ИИ-помощник: <b>'+acAgEvery(AC.ag)+'</b></span><button type="button" class="btn bgh bsm" onclick="acAgent()">'+(AC.ag.last?'Отчёт':'Настроить')+'</button></div>':'')
     +'<p class="ac-note">Считается только Claude. Groq (голос) и Gemini (озвучка доски) сейчас бесплатные и сюда не входят.</p></div>';
   box.innerHTML=h;
 }
@@ -17484,6 +17510,33 @@ async function acUser(em){
     +((u.kinds||[]).length?'<div class="ac-kinds">'+u.kinds.map(function(k){return '<div class="ac-k"><i class="ti ti-'+(AC_ICON[k.kind]||'dots')+'" aria-hidden="true"></i><span class="ac-k-n">'+(AC_LABEL[k.kind]||VPA_KINDS[k.kind]||esc(k.kind))+'<small>'+vpSum(k.calls)+' '+vplural(k.calls,'запрос','запроса','запросов')+'</small></span><b>'+acSum(k.micro)+'</b></div>';}).join('')+'</div>':'')
     +'</div>';
   showModal(esc(u.name||email)+(u.plus?' · Vita+':''),h);
+}
+// ---- ИИ-помощник: раз в N дней присылает в Telegram разбор трат; здесь — включить, как часто, последний отчёт ----
+function acAgEvery(a){
+  if(!a.on)return 'выключен';
+  var n=+a.days||3;return n===1?'каждый день':n===7?'раз в неделю':'раз в '+n+' '+vplural(n,'день','дня','дней');
+}
+function acAgent(){
+  var a=AC.ag;if(!a)return;
+  var opt=[[1,'Каждый день'],[3,'Раз в 3 дня'],[7,'Раз в неделю']];
+  var h='<div class="ac ac-m">'
+    +'<p class="ac-agp">Разбирает траты на ИИ, подписку и лимиты и советует, что сократить. Отчёт приходит главному админу в Telegram после '+(+a.hour||21)+':00. Модель — Sonnet, один отчёт — примерно 200–400 сум.</p>'
+    +(a.super?'<div class="ac-seg three">'+opt.map(function(o){return '<button type="button" class="'+(a.on&&+a.days===o[0]?'on':'')+'" onclick="acAgSet(true,'+o[0]+')">'+o[1]+'</button>';}).join('')+'</div>'
+      +'<button type="button" class="btn '+(a.on?'bgh':'bp')+' ac-agbtn" onclick="acAgSet('+(!a.on)+')">'+(a.on?'Выключить отчёты':'Включить отчёты')+'</button>'
+      :'<p class="ac-agp">Сейчас: <b>'+acAgEvery(a)+'</b>. Менять может главный администратор.</p>')
+    +(a.last&&a.last.text?'<div class="ac-agl"><small>Последний отчёт, '+esc(acDay(String(a.last.at).slice(0,10)))+'</small><div class="ac-agt">'+acAgText(a.last.text)+'</div></div>'
+      :'<p class="ac-agp">Отчётов ещё не было. В боте: /report — отчёт сразу, /ai вопрос — спросить про траты.</p>')
+    +'</div>';
+  showModal('ИИ-помощник',h);
+}
+function acAgText(t){
+  return String(t||'').replace(/\*\*/g,'').split('\n').filter(function(l){return l.trim();}).map(function(l){
+    var x=l.trim();return /^#/.test(x)?'<b>'+esc(x.replace(/^#+\s*/,''))+'</b>':'<p>'+esc(x)+'</p>';}).join('');
+}
+async function acAgSet(on,days){
+  try{AC.ag=await vRpc('admin_agent',{p_token:vAdminToken(),p_on:on,p_days:days||null});}
+  catch(e){toast2(e.message||'Не сохранилось');return;}
+  toast2(AC.ag.on?'Отчёты: '+acAgEvery(AC.ag):'Отчёты выключены');acAgent();acRender();
 }
 function acRateEdit(){
   showModal('Курс доллара','<div class="field"><label for="acRate">Сколько сум за $1</label><input id="acRate" type="number" inputmode="numeric" min="1000" max="100000" value="'+AC.rate+'"></div>'
