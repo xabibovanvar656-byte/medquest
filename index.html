@@ -10759,7 +10759,12 @@ function admEditQM(qid){
   var b=document.getElementById('mdBody');b.innerHTML='';
   addInput(b,'eqQ','text','Вопрос','');addInput(b,'eqT','text','Тема','');
   var og=document.createElement('div');og.className='fg';og.innerHTML='<label class="fl">Варианты (отметьте правильный)</label>';
-  q.o.forEach(function(o,i){var row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:7px;margin-bottom:6px';row.innerHTML='<span style="font-size:12px;font-weight:600;width:18px;font-family:var(--fm)">'+'АБВГДЕЖЗ'.charAt(i)+'</span><input id="eqO'+i+'" style="flex:1"><input type="radio" name="eqC" value="'+i+'"'+(i===q.a?' checked':'')+' style="width:auto;flex-shrink:0">';og.appendChild(row);});
+  // всегда не меньше 4 полей: если при загрузке вариант потерялся, его можно дописать здесь
+  function eqRow(i,ph){var row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:7px;margin-bottom:6px';row.innerHTML='<span style="font-size:12px;font-weight:600;width:18px;font-family:var(--fm)">'+'АБВГДЕЖЗ'.charAt(i)+'</span><input id="eqO'+i+'" style="flex:1"'+(ph?' placeholder="'+ph+'"':'')+'><input type="radio" name="eqC" value="'+i+'"'+(i===q.a?' checked':'')+' style="width:auto;flex-shrink:0" aria-label="Правильный ответ">';og.insertBefore(row,addO);}
+  var addO=document.createElement('button');addO.type='button';addO.className='btn bgh bsm';addO.innerHTML='<i class="ti ti-plus" aria-hidden="true"></i> Добавить вариант';
+  addO.onclick=function(){var n=og.querySelectorAll('[id^=eqO]').length;if(n>=8)return;eqRow(n,'Новый вариант');document.getElementById('eqO'+n).focus();if(n+1>=8)addO.style.display='none';};
+  og.appendChild(addO);
+  for(var oi=0,on=Math.max(4,q.o.length);oi<on;oi++)eqRow(oi,oi>=q.o.length?'Недостающий вариант':'');
   b.appendChild(og);
   var ex=document.createElement('div');ex.className='fg';
   ex.innerHTML='<label class="fl" for="eqX">Объяснение для студентов</label><textarea id="eqX" rows="5" placeholder="Пока нет. Появится, когда студент нажмёт «Почему так?», — или создай сейчас."></textarea>'
@@ -10786,10 +10791,14 @@ async function admGenExpl(qid){
 }
 async function admSaveEQ(qid,qs){
   var qt=val('eqQ'),t=val('eqT');
-  var opts=[val('eqO0'),val('eqO1'),val('eqO2'),val('eqO3')];
+  var raw=[];for(var k=0;document.getElementById('eqO'+k);k++)raw.push(val('eqO'+k));
   var cr=document.querySelector('input[name="eqC"]:checked');
-  if(!qt||!t||opts.some(function(o){return !o;})||!cr){showErr('Заполните все поля');return;}
-  var ans=+cr.value;var btn=document.querySelector('#mdBody .btn');btn.disabled=true;btn.textContent='Сохранение...';
+  if(!qt){showErr('Впишите вопрос');return;}
+  if(!t){showErr('Впишите тему');return;}
+  if(!cr){showErr('Отметьте правильный вариант кружком справа');return;}
+  if(!raw[+cr.value]){showErr('Правильный вариант пустой — впишите его');return;}
+  var opts=[],ans=0;raw.forEach(function(o,i){if(!o)return;if(i===+cr.value)ans=opts.length;opts.push(o);});   // пустые поля просто не сохраняем
+  if(opts.length<2){showErr('Нужно хотя бы 2 варианта');return;}var btn=document.querySelector('#mdBody .btn');btn.disabled=true;btn.textContent='Сохранение...';
   try{if(dbOK){var ex=await sbGet('custom_questions','id=eq.'+qid);var xp=(document.getElementById('eqX')||{}).value||'';xp=xp.trim();
     if(ex.length>0)await sbPatch('custom_questions','id=eq.'+qid,{subject:qs,topic:t,question:qt,options:opts,correct_index:ans,explanation:xp||null,explanation_checked:!!(xp&&document.getElementById('eqXc')&&document.getElementById('eqXc').checked)});}
   var idx=-1;for(var i=0;i<CQS.length;i++){if(CQS[i].id===qid){idx=i;break;}}var upd={id:qid,s:qs,t:t,q:qt,o:opts,a:ans};if(idx>=0)CQS[idx]=upd;else CQS.push(upd);closeModal();refreshSubjectDropdowns();admQF();}
@@ -17439,9 +17448,9 @@ var AC={d:null,scope:'today',rate:11900};
 function acSum(micro){var s=Math.round(micro/1e6*AC.rate/10)*10;return vpSum(s)+' сум';}
 function acUsd(micro){var d=micro/1e6;return '$'+(d>=100?d.toFixed(0):d>=10?d.toFixed(1):d.toFixed(2));}
 function acDay(iso,short){var d=new Date(iso+'T00:00:00');return d.toLocaleDateString('ru-RU',short?{day:'numeric',month:'short'}:{day:'numeric',month:'long'});}
-var AC_ICON={agent:'sparkles',board:'chalkboard',explain:'bulb',ask:'message-question',askf:'file-text',mytest:'photo-plus',lesson:'book',conspect:'notebook',quiz:'list-check',bot:'robot',compare:'arrows-diff',other:'dots'};
-var AC_LABEL={agent:'ИИ-помощник',board:'Доска',explain:'Объяснения',ask:'Спросить ИИ',askf:'Файлы к вопросам',mytest:'Свои тесты',lesson:'Конспекты',conspect:'Конспекты группы',quiz:'Тесты по темам',bot:'Бот',compare:'Сверка',other:'Другое'};
-var AC_SHORT={agent:'помощник',board:'доска',explain:'объяснения',ask:'вопросы',askf:'файлы',mytest:'свои тесты',lesson:'конспекты',conspect:'конспекты группы',quiz:'тесты по темам',bot:'бот',compare:'сверка',other:'другое'};
+var AC_ICON={explain_all:'bulb',import:'file-import',fix:'flag',admin_ai:'settings',images:'photo',agent:'sparkles',board:'chalkboard',explain:'bulb',ask:'message-question',askf:'file-text',mytest:'photo-plus',lesson:'book',conspect:'notebook',quiz:'list-check',bot:'robot',compare:'arrows-diff',other:'dots'};
+var AC_LABEL={explain_all:'Объяснения ко всем вопросам',import:'Импорт вопросов',fix:'Проверка жалоб',admin_ai:'ИИ в админке',images:'Картинки к конспектам',agent:'ИИ-помощник',board:'Доска',explain:'Объяснения',ask:'Спросить ИИ',askf:'Файлы к вопросам',mytest:'Свои тесты',lesson:'Конспекты',conspect:'Конспекты группы',quiz:'Тесты по темам',bot:'Бот',compare:'Сверка',other:'Другое'};
+var AC_SHORT={explain_all:'объяснения ко всем',import:'импорт',fix:'жалобы',admin_ai:'админка',images:'картинки',agent:'помощник',board:'доска',explain:'объяснения',ask:'вопросы',askf:'файлы',mytest:'свои тесты',lesson:'конспекты',conspect:'конспекты группы',quiz:'тесты по темам',bot:'бот',compare:'сверка',other:'другое'};
 function acCard(c){   // короткая карточка на экране Vita+
   if(!c)return '';
   return '<h3 class="bc-h">Расходы на ИИ</h3><button type="button" class="ac-entry" onclick="acOpen()"><span class="ac-entry-ic" aria-hidden="true"><i class="ti ti-chart-bar"></i></span>'
