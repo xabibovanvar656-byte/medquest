@@ -16267,6 +16267,7 @@ function bdLimit(j){
 var BD_GAP=90;
 function bdPlay(j,live){
   BD.board={title:j.board.title,steps:(j.board.steps||[]).slice()};BD.audio=(j.audio||[]).slice();BD.key=j.key||BD.key;
+  BD.turns=[{q:BD.q||j.board.title,from:0}];
   BD.step=-1;BD.view='play';BD.follow=true;BD.ov=false;BD.live=!!live;BD.waitNext=null;BD.seen=BD.board.steps.map(function(){return Date.now();});
   BD.el.className='bd-v-play bd-v-board';
   BD.el.innerHTML='<div class="bd-board" id="bdBoard"><svg id="bdSvg" xmlns="http://www.w3.org/2000/svg"><g id="bdWorld"><g id="bdCam"></g><g id="bdPen" class="bd-pen">'+bdMascotInner()+'</g></g></svg></div>'
@@ -16333,12 +16334,17 @@ function bdManual(){if(BD.view!=='play'||!BD.follow&&!BD.ov)return;BD.follow=fal
 function bdFollowOn(){BD.follow=true;BD.ov=false;bdOvUi();var f=document.getElementById('bdFollow');if(f)f.style.display='none';if(BD.fp)bdFocus(BD.fp[0],BD.fp[1],true);}
 // раскладка: шаги идут «змейкой» по двум колонкам — доска широкая, камера переезжает влево-вправо и вниз
 function bdLayout(){
-  var cols=[24,24],items=[],panels=[],last=-1e9;
+  var cols=[24,24],items=[],panels=[],last=-1e9,T=BD.turns||[],base=0,n=BD.board.steps.length;
+  // новый вопрос — плашка во всю высоту ниже нарисованного, ответ идёт под ней
+  var ask=function(t){var y=Math.max(cols[0],cols[1])+10,f={t:'ask',text:t.q},h=bdMeasure(f);
+    items.push({f:f,step:t.from,x:0,y:y,h:h,ask:true});cols=[y+h+40,y+h+40];last=-1e9;base=t.from;};
   BD.board.steps.forEach(function(st,si){
-    var col=si%2,x=col*(BD_W+BD_GAP),y0=Math.max(cols[col],last+60),y=y0;
+    for(var k=1;k<T.length;k++)if(T[k].from===si)ask(T[k]);
+    var col=(si-base)%2,x=col*(BD_W+BD_GAP),y0=Math.max(cols[col],last+60),y=y0;
     (st.draw||[]).forEach(function(f){var h=bdMeasure(f);items.push({f:f,step:si,x:x,y:y,h:h});y+=h+26;});
     panels.push({x:x,y0:y0,y1:Math.max(y,y0+40)});cols[col]=Math.max(y,y0+40)+50;last=y0;
   });
+  for(var k=1;k<T.length;k++)if(T[k].from>=n)ask(T[k]);
   BD.items=items;BD.panels=panels;BD.WW=2*BD_W+BD_GAP;BD.H=Math.max(cols[0],cols[1])+40;
   if(BD.ov)bdOverview(true);
 }
@@ -16372,8 +16378,9 @@ function bdOverview(keep){
   else{BD.follow=true;if(BD.fp)bdFocus(BD.fp[0],BD.fp[1],true);}
 }
 // мелом соединяем шаги: камера и Вита «переходят» к следующему месту доски
+function bdTurnStart(i){return (BD.turns||[]).some(function(t,k){return k>0&&t.from===i;});}
 function bdLink(cam,i,dur){
-  var a=BD.panels[i-1],b=BD.panels[i];if(!a||!b)return;
+  var a=BD.panels[i-1],b=BD.panels[i];if(!a||!b||bdTurnStart(i))return;
   var x1=a.x+BD_W/2,y1=a.y1-6,x2=b.x+BD_W/2,y2=b.y0-4,d;
   if(Math.abs(a.x-b.x)<5)d='M'+x1+' '+y1+' L'+x2+' '+y2;
   else{var mx=(x1+x2)/2;d='M'+x1+' '+y1+' C'+x1+' '+(y1+70)+' '+mx+' '+(Math.min(y1,y2)-30)+' '+(b.x>a.x?b.x+18:b.x+BD_W-18)+' '+(y2+30);}
@@ -16440,12 +16447,12 @@ function bdGo(i){
   BD.step=i;BD.playing=true;bdPPUi();
   var cam=document.getElementById('bdCam');
   cam.innerHTML='';
-  BD.items.forEach(function(it){if(it.step<i)bdDraw(cam,it,false);});
+  BD.items.forEach(function(it){if(it.step<i||it.ask&&it.step===i)bdDraw(cam,it,false);});
   for(var k=1;k<i;k++)bdLink(cam,k,false);
   if(i>0)bdLink(cam,i,700);
   bdSegsUi();
   var st=BD.board.steps[i],cap=document.getElementById('bdCap');cap.textContent=st.say||'';cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in');
-  var mine=BD.items.filter(function(it){return it.step===i;});
+  var mine=BD.items.filter(function(it){return it.step===i&&!it.ask;});
   // новый шаг — снова следим за рисунком
   if(!BD.follow&&!BD.ov){BD.follow=true;var fb=document.getElementById('bdFollow');if(fb)fb.style.display='none';}
   if(mine.length){bdFocusItem(mine[0]);bdPenTo(mine[0].x+40,mine[0].y+10);}
@@ -16527,7 +16534,8 @@ function bdSpeak(text,i,onStart,onEnd){
   bdPhone(text,tok,onStart,fin,est);
 }
 function bdAnyAudio(){return (BD.audio||[]).some(Boolean);}
-function bdVoiceWait(){return BD.gem||bdAnyAudio()?40000:12000;}
+// сколько ждать голос шага: дольше 15 секунд Вита не «думает» молча — шаг идёт с субтитрами (голос остаётся для повтора)
+function bdVoiceWait(){return BD.gem||bdAnyAudio()?15000:10000;}
 function bdPhone(text,tok,onStart,fin,est){
   try{
     if(!window.speechSynthesis)throw 0;
@@ -16542,9 +16550,59 @@ function bdSteps(){
     +BD.board.steps.map(function(s,i){return '<button type="button" class="bd-st'+(i===BD.step?' on':'')+'" onclick="this.closest(\'.bd-sheet\').remove();bdGo('+i+')"><span>'+(i+1)+'</span><p>'+esc(s.say)+'</p></button>';}).join('')+'</div>';
   BD.el.insertAdjacentHTML('beforeend',h);
 }
+// следующий вопрос — на той же доске: плашка с вопросом и ответ ниже уже нарисованного; ИИ видит весь разговор
 function bdFollowUp(){
   var i=document.getElementById('bdMore'),t=(i&&i.value||'').trim();if(t.length<2){if(i)i.focus();return;}
-  var prev=BD.board?BD.board.title:'';bdAsk(t,prev);
+  if(!BD.board||BD.view!=='play'||BD.job)return;
+  if(bdOwnLocked(t)){vpWall('board');return;}
+  var url=vBotUrl('/u/board');if(!url){toast2('Доска пока не подключена');return;}
+  i.value='';bdMoreToggle();
+  var T=BD.turns&&BD.turns.length?BD.turns:(BD.turns=[{q:BD.q||BD.board.title,from:0}]),st=BD.board.steps;
+  var hist=T.map(function(tu,k){var to=k+1<T.length?T[k+1].from:st.length;return {q:tu.q,says:st.slice(tu.from,to).map(function(s){return s.say||'';})};});
+  bdStop();BD.waitNext=null;BD.playing=false;BD.live=false;bdPPUi();
+  var from=st.length;T.push({q:t,from:from});bdLayout();
+  var cam=document.getElementById('bdCam');cam.innerHTML='';
+  BD.items.forEach(function(it){if(!(it.ask&&it.step===from))bdDraw(cam,it,false);});
+  for(var k=1;k<from;k++)bdLink(cam,k,false);
+  var ban=BD.items.filter(function(it){return it.ask&&it.step===from;})[0];
+  BD.ov=false;BD.follow=true;bdOvUi();var fb=document.getElementById('bdFollow');if(fb)fb.style.display='none';
+  if(ban){bdDraw(cam,ban,900);bdFocus(BD_W/2,ban.y+ban.h/2+60,true);bdPenTo(ban.x+BD_W-70,ban.y+ban.h+14);}
+  var cap=document.getElementById('bdCap');if(cap)cap.innerHTML='<span class="bd-dots"><i></i><i></i><i></i></span>';
+  var g=document.getElementById('bdPen');if(g)g.classList.add('think');
+  var back=function(msg){T.pop();var g2=document.getElementById('bdPen');if(g2)g2.classList.remove('think');bdLayout();bdEnd();if(msg)toast2(msg);};
+  var add=function(p){
+    var steps=p.board&&p.board.steps||[],nw=steps.slice(BD.board.steps.length-from);
+    if(nw.length){nw.forEach(function(s){BD.board.steps.push(s);BD.seen.push(Date.now());});bdLayout();}
+    (p.audio||[]).forEach(function(a,k){if(a)BD.audio[from+k]=a;});
+  };
+  var send=async function(){
+    var body={token:S.token||vAdminToken(),text:t,mode:BD.mode,qid:BD.ctx.qid,topic_id:BD.ctx.topicId,hist:hist},j;
+    try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json();}
+    catch(e){j={status:'error',reason:'Нет связи. Проверь интернет'};}
+    if(BD.view!=='play')return;
+    if(j.left!=null&&VP){VP.board_used=VP.board_limit-j.left;}
+    if(j.status==='limit'){back();if(j.own&&!j.limit){VP_AT=0;try{vpLoad(true);}catch(e){}vpWall('board');}else toast2(j.week?'Доска на этой неделе всё':'Доска на сегодня всё');return;}
+    if(j.status==='plus_only'){BD.mode='short';return send();}
+    if(j.status==='forbidden'){if(!BD.relog){BD.relog=1;var okr=await vxRelog();BD.relog=0;if(okr)return send();}back('Вход устарел. Закрой Vita и открой заново из бота');return;}
+    if(j.status==='ok'){add(j);BD.live=false;bdGo(from);return;}
+    if(j.status!=='run'){back(j.reason||'Не получилось ответить. Попробуй ещё раз');return;}
+    var job=j.job,t0=Date.now(),first=0,started=false;BD.job=job;
+    while(BD.job===job){
+      await new Promise(function(r){setTimeout(r,started?1000:700);});
+      if(BD.job!==job)return;
+      var p;try{var r2=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S.token||vAdminToken(),job:job})});p=await r2.json();}catch(e){continue;}
+      if(BD.job!==job)return;
+      if(p.status==='error'){BD.job=null;if(!started)back(p.reason||'Не получилось ответить. Попробуй ещё раз');else{BD.live=false;bdLiveDone();}return;}
+      if(p.voice==='off'&&!BD.voiceMsg){BD.voiceMsg=1;toast2('Голос сейчас недоступен — читай субтитры внизу');}
+      if(!started){
+        var n=(p.board&&p.board.steps||[]).length;
+        if(n){if(!first)first=Date.now();
+          if(p.audio&&p.audio[0]||Date.now()-first>12000||p.status==='ok'){started=true;add(p);BD.live=p.status!=='ok';var g3=document.getElementById('bdPen');if(g3)g3.classList.remove('think');bdGo(from);}}
+      }else{add(p);bdSegsUi();bdTryNext();}
+      if(p.status==='ok'){BD.job=null;if(started)bdLiveDone();return;}
+    }
+  };
+  send();
 }
 function bdShare(){
   var bot=S.tgBot||VITA_BOT_NAME,t='Посмотри, как Vita объясняет на доске: «'+(BD.board&&BD.board.title||'')+'»';
@@ -16740,6 +16798,7 @@ function bdIcon(name,cx,cy,s){
 function bdMeasure(f){
   switch(f.t){
     case 'title':return bdWrap(f.text,36,BD_W-40).length*40+6;
+    case 'ask':return bdWrap(f.text,22,BD_W-56).length*28+66;
     case 'timeline':return f.items.reduce(function(h,it){return h+Math.max(1,bdWrap(it.text,22,BD_W-150).length)*26+30;},10);
     case 'person':return 190;
     case 'quote':return bdWrap(f.text,27,BD_W-90).length*33+62;
@@ -16768,6 +16827,10 @@ function bdDraw(cam,it,dur){
   BD_SEED=Math.round(y*7+3);
   var col=function(c){return BD_COL[c]||W;};
   switch(f.t){
+    case 'ask':{var la=bdWrap(f.text,22,BD_W-56),ha=la.length*28+56;
+      bdBox(6,y,BD_W-12,ha).forEach(function(d){P(d,BD_COL.blue,2.4);});
+      T(26,y+31,'Твой вопрос',17,BD_COL.blue,'start',700);
+      la.forEach(function(l,k){T(26,y+60+k*28,l,22,W,'start',700);});break;}
     case 'title':bdWrap(f.text,36,BD_W-40).forEach(function(l,k){T(20,y+33+k*40,l,36,BD_COL.pink,'start',700);});
       P(bdLine(20,y+bdWrap(f.text,36,BD_W-40).length*40+2,Math.min(BD_W-30,20+f.text.length*15),y+bdWrap(f.text,36,BD_W-40).length*40,1.2),BD_COL.pink,2.4);break;
     case 'node':{var c=f.color&&f.color!=='white'?col(f.color):BD_COL.yellow,side=!!(f.icon&&f.inside&&f.inside.length),
