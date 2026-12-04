@@ -236,13 +236,14 @@ select option{background:var(--bg2)}
 .bg-aurora{background:linear-gradient(120deg,#1a1040,#3b1d6e,#6d28d9,#1a1040);background-size:300% 300%;animation:bgshift 8s ease infinite}
 .bg-ocean{background:linear-gradient(120deg,#042f49,#0a5e7a,#00b4d8,#042f49);background-size:300% 300%;animation:bgshift 8s ease infinite}
 .bg-fire{background:linear-gradient(120deg,#3d0a00,#7a1f00,#ff6b00,#3d0a00);background-size:300% 300%;animation:bgshift 7s ease infinite}
+.bgpick>div,.gPreview>div{position:relative;overflow:hidden}
 .bg-galaxy{background:radial-gradient(circle at 30% 40%,#4c1d95,transparent 60%),radial-gradient(circle at 70% 60%,#1e3a8a,transparent 60%),#0a0a1a}
 .bg-emerald{background:linear-gradient(120deg,#022c22,#064e3b,#10b981,#022c22);background-size:300% 300%;animation:bgshift 8s ease infinite}
 .bg-sunset{background:linear-gradient(120deg,#4a0e4e,#81267a,#ff6b9d,#feca57,#4a0e4e);background-size:300% 300%;animation:bgshift 10s ease infinite}
 .bg-matrix{background:linear-gradient(120deg,#001a00,#003300,#00ff41,#001a00);background-size:300% 300%;animation:bgshift 6s ease infinite}
 .bg-gold{background:linear-gradient(120deg,#2a1f00,#5c4400,#d4af37,#f4e4a1,#2a1f00);background-size:300% 300%;animation:bgshift 9s ease infinite}
 /* звёздочки для galaxy */
-.bg-galaxy::after{content:'';position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 60% 70%,#fff,transparent),radial-gradient(1px 1px at 80% 20%,#fff,transparent),radial-gradient(1px 1px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 90% 50%,#fff,transparent);opacity:.6}
+.bg-galaxy::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 60% 70%,#fff,transparent),radial-gradient(1px 1px at 80% 20%,#fff,transparent),radial-gradient(1px 1px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 90% 50%,#fff,transparent);opacity:.6}
 /* Новые фоны */
 .bg-sakura{background:linear-gradient(120deg,#4a1530,#7a2956,#ff8fb1,#ffc9de,#4a1530);background-size:300% 300%;animation:bgshift 9s ease infinite}
 .bg-mint{background:linear-gradient(120deg,#0a3d2e,#1a7a5e,#6ee7b7,#a7f3d0,#0a3d2e);background-size:300% 300%;animation:bgshift 8s ease infinite}
