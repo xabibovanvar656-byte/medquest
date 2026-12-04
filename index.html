@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><meta name="vita-build" content="20261204132614">
+<head><meta name="vita-build" content="20261204201008">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Vita</title>
@@ -4338,7 +4338,7 @@ function vDirect(method,table,filter,body,headers){
 // ===== ЧТЕНИЕ ЧЕРЕЗ ВХОД =====
 // Вопросы, список студентов, прогресс, дуэли читаются через функцию user_read: сервер сам решает, что кому видно.
 // VITA_UR: null — ещё не знаем, true — сервер новый (v10), false — старая база (читаем по-старому).
-var VITA_READ_TABLES=['users','custom_questions','progress','exam_history','daily_progress','bookmarks','study_progress','gift_notifications','duels','duel_rooms','duel_room_players','poll_votes','student_activity','pending_actions','admin_sessions'];
+var VITA_READ_TABLES=['users','custom_questions','topics','progress','exam_history','daily_progress','bookmarks','study_progress','gift_notifications','duels','duel_rooms','duel_room_players','poll_votes','student_activity','pending_actions','admin_sessions'];
 var VITA_UR=null;
 function vDec(s){try{return decodeURIComponent(s);}catch(e){return s;}}
 // 'a=eq.x&select=b,c&order=d.desc&limit=5' → {w:[['a','eq','x']],sel:['b','c'],ord:[['d','desc']],lim:5}; не разобрали — null
@@ -4387,7 +4387,7 @@ function sbFetch(method,table,filter,body){
   if(method==='GET'&&VITA_UR!==false&&VITA_READ_TABLES.indexOf(table)>=0){
     var f0=filter;
     return vUserRead(table,filter).catch(function(e){
-      if(e.missing)return vDirect('GET',table==='users'?'users_public':table,f0,null);
+      if(e.missing||(table==='topics'&&/недоступна/.test(e.message||'')))return vDirect('GET',table==='users'?'users_public':table,f0,null);
       throw e;
     });
   }
@@ -6314,7 +6314,7 @@ async function admJackpot(){
   var amt=await loadJackpot();
   var students=[];
   try{students=await sbGet('users','status=eq.active&select=email,name&order=name.asc');}catch(e){}
-  var opts=students.map(function(s){return '<option value="'+s.email+'">'+s.name+'</option>';}).join('');
+  var opts=students.map(function(s){return '<option value="'+esc(s.email)+'">'+esc(s.name)+'</option>';}).join('');
   var body='<div style="text-align:center;margin-bottom:16px"><div style="font-size:12px;color:var(--tx3)">Текущий джекпот</div><div style="font-size:32px;font-weight:800;color:var(--am)">'+amt+' <i class="ti ti-coin"></i></div></div>'
     +'<div class="fg"><label class="fl">Кому отдать джекпот</label><select id="jpWinner">'+opts+'</select></div>'
     +'<button class="btn bbl" onclick="admGiveJackpot()" style="width:100%;margin-bottom:8px"><i class="ti ti-confetti"></i> Разыграть джекпот</button>'
@@ -6391,7 +6391,7 @@ async function duelPoll(){
         inEl.innerHTML=incoming.map(function(d){
           var secs=Math.max(0,Math.round((new Date(d.expires_at)-now)/1000));
           var mm=Math.floor(secs/60),ss=secs%60;
-          return '<div class="card" style="border-color:var(--bl);margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:28px"><i class="ti ti-swords"></i></div><div style="flex:1"><div style="font-weight:600">'+d.challenger_name+' вызывает на дуэль!</div><div style="font-size:12px;color:var(--tx2)">'+d.question_count+' вопросов · '+esc(d.topic&&d.topic!=='all'?d.topic:(d.subject?vSubjLabel(d.subject):"все темы"))+' · истекает через '+mm+":"+(ss<10?"0":"")+ss+'</div></div></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn bbl bsm" onclick="duelAccept('+d.id+')">Принять</button><button class="btn bgh bsm" onclick="duelDecline('+d.id+')">Отказаться</button></div></div>';
+          return '<div class="card" style="border-color:var(--bl);margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:28px"><i class="ti ti-swords"></i></div><div style="flex:1"><div style="font-weight:600">'+esc(d.challenger_name)+' вызывает на дуэль!</div><div style="font-size:12px;color:var(--tx2)">'+d.question_count+' вопросов · '+esc(d.topic&&d.topic!=='all'?d.topic:(d.subject?vSubjLabel(d.subject):"все темы"))+' · истекает через '+mm+":"+(ss<10?"0":"")+ss+'</div></div></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn bbl bsm" onclick="duelAccept('+d.id+')">Принять</button><button class="btn bgh bsm" onclick="duelDecline('+d.id+')">Отказаться</button></div></div>';
         }).join('');
       }else{
         inEl.innerHTML='';
@@ -6417,7 +6417,7 @@ async function duelCheckState(){
       var d=mine[0];
       var secs=Math.max(0,Math.round((new Date(d.expires_at)-now)/1000));
       var mm=Math.floor(secs/60),ss=secs%60;
-      aEl.innerHTML='<div class="card" style="border-color:var(--am);margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:24px">⏳</div><div style="flex:1"><div style="font-weight:600">Ожидание ответа от '+d.opponent_name+'...</div><div style="font-size:12px;color:var(--tx2)">Вызов истекает через '+mm+":"+(ss<10?"0":"")+ss+'</div></div><button class="btn bgh bsm" onclick="duelCancel('+d.id+')">Отменить</button></div></div>';
+      aEl.innerHTML='<div class="card" style="border-color:var(--am);margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:24px">⏳</div><div style="flex:1"><div style="font-weight:600">Ожидание ответа от '+esc(d.opponent_name)+'...</div><div style="font-size:12px;color:var(--tx2)">Вызов истекает через '+mm+":"+(ss<10?"0":"")+ss+'</div></div><button class="btn bgh bsm" onclick="duelCancel('+d.id+')">Отменить</button></div></div>';
     }
   }catch(e){}
 }
@@ -6969,12 +6969,12 @@ function renderAvatar(user,size){
   var fs=Math.round(size*0.5);
   var inner;
   if(av&&(av.indexOf('data:')===0||av.indexOf('http')===0)){
-    inner='<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#222"><img src="'+av+'" style="width:100%;height:100%;object-fit:cover"></div>';
+    inner='<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#222"><img src="'+esc(av)+'" style="width:100%;height:100%;object-fit:cover"></div>';
   }else if(av&&av.indexOf('custom:')===0){
     // кастомный аватар по ссылке
     var ci=customItemById(av.slice(7));
     if(ci&&ci.image_url){
-      inner='<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#222"><img src="'+ci.image_url+'" style="width:100%;height:100%;object-fit:cover"></div>';
+      inner='<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#222"><img src="'+esc(ci.image_url)+'" style="width:100%;height:100%;object-fit:cover"></div>';
     }else{
       var colc=avatarColorFor(user.email);var lc=((user.name||'?')[0]||'?').toUpperCase();
       inner='<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+colc+';display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:'+fs+'px;font-weight:700;color:#fff">'+lc+'</div>';
@@ -7000,7 +7000,7 @@ function renderAvatar(user,size){
       if(cif&&cif.image_url){
         var pad=Math.round(size*0.28);
         return '<span style="position:relative;display:inline-flex;align-items:center;justify-content:center">'+inner
-          +'<img src="'+cif.image_url+'" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:'+(size+pad)+'px;height:'+(size+pad)+'px;pointer-events:none;z-index:3">'
+          +'<img src="'+esc(cif.image_url)+'" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:'+(size+pad)+'px;height:'+(size+pad)+'px;pointer-events:none;z-index:3">'
           +'</span>';
       }
     }
@@ -7174,7 +7174,7 @@ async function viewProfile(emailEnc){
     var txtShadow=hasUbg?';color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7)':'';
     var html='<div style="text-align:center;margin-bottom:16px;position:relative;z-index:2">'
       +'<div style="display:flex;justify-content:center;margin-bottom:10px">'+renderAvatar(u,80)+'</div>'
-      +'<div style="font-size:20px;font-weight:700'+txtShadow+'">'+u.name+'</div>'
+      +'<div style="font-size:20px;font-weight:700'+txtShadow+'">'+esc(u.name)+'</div>'
       +'<div style="font-size:12px'+(hasUbg?';color:rgba(255,255,255,.9);text-shadow:0 1px 4px rgba(0,0,0,.7)':';color:var(--tx3)')+'">'+(u.group_name?'Группа '+u.group_name:'')+'</div></div>';
     if(!canSeeStats){
       html+='<div style="text-align:center;padding:30px 16px;position:relative;z-index:2"><div style="font-size:44px;margin-bottom:12px"><i class="ti ti-lock"></i></div><div style="font-size:15px;font-weight:600'+txtShadow+'">Профиль закрыт</div><div style="font-size:12px;color:'+(hasUbg?'rgba(255,255,255,.85)':'var(--tx3)')+';margin-top:6px'+(hasUbg?';text-shadow:0 1px 4px rgba(0,0,0,.7)':'')+'">Студент скрыл свою статистику</div></div>';
@@ -9500,7 +9500,7 @@ async function admStudentCard(email,name){
   var acc=tA?Math.round(tC/tA*100):0;
   var solved=prog.length;
   var actLine='нет данных';
-  if(act){var diff=Date.now()-new Date(act.last_seen).getTime();var online=diff<150000;actLine=online?' сейчас: '+(act.current_action||'в сети'):'был '+(diff<3600000?Math.round(diff/60000)+' мин':Math.round(diff/3600000)+' ч')+' назад';}
+  if(act){var diff=Date.now()-new Date(act.last_seen).getTime();var online=diff<150000;actLine=online?' сейчас: '+esc(act.current_action||'в сети'):'был '+(diff<3600000?Math.round(diff/60000)+' мин':Math.round(diff/3600000)+' ч')+' назад';}
   var html='<div class="cgrid" style="margin-bottom:14px">';
   html+='<div class="card"><div style="font-size:11px;color:var(--tx2)">Точность</div><div style="font-size:24px;font-weight:700;font-family:var(--fm);color:'+(acc>=70?'var(--gr)':acc>=50?'var(--am)':'var(--re)')+'">'+acc+'%</div></div>';
   html+='<div class="card"><div style="font-size:11px;color:var(--tx2)">Решено</div><div style="font-size:24px;font-weight:700;font-family:var(--fm)">'+solved+'</div></div>';
@@ -9678,7 +9678,7 @@ async function admLoadInactive(){
   html+=inactive.map(function(s){
     return '<div class="card" style="display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:6px">'
       +'<div style="flex:1"><div style="font-size:13px;font-weight:500">'+(s.protected?'🛡️ ':'')+s.name+'</div>'
-      +'<div style="font-size:10px;color:var(--tx3)">'+(s.group?'Группа '+s.group+' · ':'')+'не заходил '+s.days+' дн.'+(s.seen?'':' (ни разу)')+'</div></div>'
+      +'<div style="font-size:10px;color:var(--tx3)">'+(s.group?'Группа '+esc(s.group)+' · ':'')+'не заходил '+s.days+' дн.'+(s.seen?'':' (ни разу)')+'</div></div>'
       +'<button class="btn bgh bsm" onclick="admToggleProtect(\''+s.email+'\','+(s.protected?'false':'true')+')" title="Защита от удаления">'+(s.protected?'🛡️':'🔓')+'</button>'
       +(s.protected?'':'<button class="btn bre bsm" onclick="admDeleteOne(\''+s.email+'\',\''+s.name.replace(/\\x27/g,'')+'\')">Удалить</button>')
       +'</div>';
