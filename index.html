@@ -4454,7 +4454,7 @@ async function vSyncMe(){
   if(!S.user||!S.token||VITA_UW===false)return;
   try{
     var m=await sbRpc('vita_me',{p_token:S.token});if(!m)return;
-    S.user.coins=m.coins||0;S.user.owned_items=m.owned_items||'';S.user.frames=m.frames||'';
+    S.user.coins=m.coins||0;S.user.owned_items=m.owned_items||'';S.user.frames=m.frames||'';if(m.pub_id)S.user.pub_id=m.pub_id;
     if(m.daily_goal!=null){var g0=vGoal();S.user.daily_goal=+m.daily_goal;V_GOAL_SRV=true;
       if(vGoal()!==g0){try{vGoalApply();}catch(e){}}}
     if(m.remind_hour!==undefined){var rh0=S.user.remind_hour;S.user.remind_hour=m.remind_hour;S.user.has_tg=!!m.has_tg;
@@ -4712,7 +4712,7 @@ async function tgAutoLogin(){
 // вход по Telegram (Mini App или сайт через бота): аккаунт найден и активен
 async function vAuthOk(j){
   var f=j.user;S.token=j.token;S.viaTg=true;try{setTimeout(function(){vApplyRole(f.role,f.email);vOpenAdminLink();},0);}catch(e){}
-  S.user={name:f.name,email:f.email,group:f.group_name||'',avatar:f.avatar||'',frames:f.frames||'',frame:f.frame||'',coins:f.coins||0,owned_items:f.owned_items||'',profile_bg:f.profile_bg||'',private_profile:f.private_profile||false};
+  S.user={name:f.name,email:f.email,group:f.group_name||'',avatar:f.avatar||'',frames:f.frames||'',frame:f.frame||'',coins:f.coins||0,owned_items:f.owned_items||'',profile_bg:f.profile_bg||'',private_profile:f.private_profile||false,pub_id:f.pub_id};
   var wasApply=!!(S.apply&&S.apply.status!=='active');vApplyClear();
   sv();renderAuthHdr();try{await vEnsureQs();}catch(e){}await loadProg();renderHome();
   if(wasApply){closeModal();showAlert('hAlert','alok','ti-circle-check',' Заявка одобрена — добро пожаловать в Vita!',7000);}
@@ -4928,7 +4928,7 @@ async function tgDoLink(){
         canWrite:!!(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.allows_write_to_pm)});
       try{var ct2=await sbRpc('vita_contact',{});if(typeof ct2==='string')vApplySet({contact:ct2});}catch(e){}
       vShowApply();try{renderHome();}catch(e){}return;}
-    S.user={name:u.name,email:u.email,group:u.group_name||'',avatar:u.avatar||'',frames:u.frames||'',frame:u.frame||'',coins:u.coins||0,owned_items:u.owned_items||'',profile_bg:u.profile_bg||'',private_profile:u.private_profile||false};
+    S.user={name:u.name,email:u.email,group:u.group_name||'',avatar:u.avatar||'',frames:u.frames||'',frame:u.frame||'',coins:u.coins||0,owned_items:u.owned_items||'',profile_bg:u.profile_bg||'',private_profile:u.private_profile||false,pub_id:u.pub_id};
     sv();closeModal();renderAuthHdr();
     await loadProg();renderHome();
     showAlert('hAlert','alok','ti-check',' Telegram привязан! Теперь входишь автоматически.',6000);
@@ -4953,7 +4953,7 @@ async function tgCreateNew(){
         canWrite:!!(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.allows_write_to_pm)});
       try{var ct=await sbRpc('vita_contact',{});if(typeof ct==='string')vApplySet({contact:ct});}catch(e){}
       vShowApply();try{renderHome();}catch(e){}return;}
-    S.user={name:res[0].name,email:res[0].email,group:'',avatar:'',frames:'',frame:'',coins:0,owned_items:'',profile_bg:''};
+    S.user={name:res[0].name,email:res[0].email,group:'',avatar:'',frames:'',frame:'',coins:0,owned_items:'',profile_bg:'',pub_id:res[0].pub_id};
     sv();closeModal();renderAuthHdr();
     await loadProg();renderHome();
     setTimeout(tgOfferCredentials,1500);
@@ -5103,7 +5103,7 @@ async function loadProg(){
   if(!dbOK||!S.user)return;
   try{
     // Подтягиваем СВЕЖИЕ данные пользователя из базы (монеты, предметы, рамки — могли измениться)
-    var chk=await sbGet('users','email=eq.'+encodeURIComponent(S.user.email)+'&select=email,name,group_name,avatar,frames,frame,coins,owned_items,profile_bg,private_profile,hidden_from_lb,bonus_score,status,role');
+    var chk=await sbGet('users','email=eq.'+encodeURIComponent(S.user.email)+'&select=email,name,group_name,avatar,frames,frame,coins,owned_items,profile_bg,private_profile,hidden_from_lb,bonus_score,status,role,pub_id');
     if(!chk.length){
       // Telegram-юзер мог только что создаться — не удаляем сразу
       if(S.user.email&&S.user.email.indexOf('tg_')===0){return;}
@@ -5116,6 +5116,7 @@ async function loadProg(){
     }
     // обновляем профиль из базы
     var fresh=chk[0];
+    if(fresh.pub_id)S.user.pub_id=fresh.pub_id;
     S.user.name=fresh.name||S.user.name;
     S.user.group=fresh.group_name||S.user.group;
     S.user.avatar=fresh.avatar||'';
@@ -5669,7 +5670,7 @@ function vEnsureQs(){
   return V_QS_LOADING;
 }
 async function vFinishLogin(user,email){
-  S.user={name:user?user.name:email,email:email,group:user?user.group_name:'',avatar:user?(user.avatar||''):'',frames:user?(user.frames||''):'',frame:user?(user.frame||''):'',coins:user?(user.coins||0):0,owned_items:user?(user.owned_items||''):'',profile_bg:user?(user.profile_bg||''):'',private_profile:user?(user.private_profile||false):false};
+  S.user={name:user?user.name:email,email:email,group:user?user.group_name:'',avatar:user?(user.avatar||''):'',frames:user?(user.frames||''):'',frame:user?(user.frame||''):'',coins:user?(user.coins||0):0,owned_items:user?(user.owned_items||''):'',profile_bg:user?(user.profile_bg||''):'',private_profile:user?(user.private_profile||false):false,pub_id:user?user.pub_id:''};
   S.viaTg=false;S.mustChange=!!(user&&user.must_change);
   if(user&&S.token)vApplyRole(user.role,email);
   vApplyClear();
@@ -6429,16 +6430,16 @@ function duelOppOptions(find,preEmail){
   find=String(find||'').trim().toLowerCase();
   var list=DUEL_USERS.filter(function(u){return !find||((u.name||'')+' '+(u.group_name||'')).toLowerCase().indexOf(find)>=0;});
   if(!list.length)return '<option value="">Никого не нашли</option>';
-  return list.map(function(u){var sel=(preEmail&&u.email===preEmail)?' selected':'';var nm=(u.name||'Студент').replace(/\|/g,'');
-    return '<option value="'+esc(u.email+'|'+nm)+'"'+sel+'>'+esc(nm)+(u.group_name?' ('+esc(u.group_name)+')':'')+'</option>';}).join('');
+  return list.map(function(u){var sel=(preEmail&&(u.pub_id||u.email)===preEmail)?' selected':'';var nm=(u.name||'Студент').replace(/\|/g,'');
+    return '<option value="'+esc((u.pub_id||u.email)+'|'+nm)+'"'+sel+'>'+esc(nm)+(u.group_name?' ('+esc(u.group_name)+')':'')+'</option>';}).join('');
 }
 function duelOppFilter(){var s=document.getElementById('duelOpp');if(s)s.innerHTML=duelOppOptions(val('duelFind'));}
 async function duelNewChallenge(preEmail){
   // выбрать соперника
   var users=[];
-  try{users=await sbGet('users','status=eq.active&select=email,name,group_name,role&order=name.asc');}catch(e){}
+  try{users=await sbGet('users','status=eq.active&select=pub_id,name,group_name,role&order=name.asc');}catch(e){}
   // соперники — только студенты (без админов и без меня)
-  users=users.filter(function(u){return u.email!==S.user.email&&(!u.role||u.role==='student');});
+  users=users.filter(function(u){return u.pub_id!==S.user.pub_id&&(!u.role||u.role==='student');});
   if(!users.length){vAlert('Пока нет других студентов для вызова');return;}
   DUEL_USERS=users;
   var subjOpts=Object.keys(SM).map(function(k){return '<option value="'+k+'">'+SM[k].label+'</option>';}).join('');
@@ -6495,7 +6496,7 @@ async function duelSendChallenge(){
   try{
     var created=await sbPost('duels',{
       challenger_email:S.user.email,challenger_name:S.user.name,
-      opponent_email:opp[0],opponent_name:opp[1],
+      opponent_pub:opp[0],opponent_name:opp[1],
       status:'pending',question_count:cnt,subject:subj,topic:topic==='all'?'':topic,
       time_limit:timeLimit,stake:stake,
       questions_json:JSON.stringify(picked)
@@ -7129,25 +7130,25 @@ async function renderProfile(){
 
 async function viewProfile(emailEnc){
   if(!CUSTOM_ITEMS.length&&dbOK)await loadCustomItems();
-  var email=decodeURIComponent(emailEnc);
-  if(S.user&&email===S.user.email){go('profile');return;} // свой — на свою страницу
+  var email=decodeURIComponent(emailEnc);var byPub=email.indexOf('@')<0;
+  if(S.user&&(byPub?email===S.user.pub_id:email===S.user.email)){go('profile');return;} // свой — на свою страницу
   showModal('Профиль','<div style="color:var(--tx3);padding:10px">Загрузка...</div>');
   try{
-    var u=await sbGet('users','email=eq.'+encodeURIComponent(email)+'&select=name,email,avatar,group_name,frame,frames,profile_bg,owned_items,private_profile');
+    var u=await sbGet('users',(byPub?'pub_id=eq.':'email=eq.')+encodeURIComponent(email)+'&select=name,avatar,group_name,frame,frames,profile_bg,owned_items,private_profile,pub_id');
     if(!u.length){document.getElementById('mdBody').innerHTML='<p style="color:var(--tx3)">Профиль не найден</p>';return;}
     u=u[0];
     // Закрытый профиль: НЕ грузим тяжёлую статистику (быстро, без лагов)
     var canSeeStats=!u.private_profile||S.isSuper||S.isAdm;
     var prog=[],tA=0,tC=0,mastered=0,acc=0,solved=0,exams=[],dW=0,dL=0,dT=0;
     var PS=null;
-    if(canSeeStats&&VITA_UR!==false){try{PS=await sbRpc('profile_stats',{p_token:vReadToken(),p_email:email});}catch(eP){if(!eP.missing)throw eP;}}
+    if(canSeeStats&&VITA_UR!==false&&!byPub){try{PS=await sbRpc('profile_stats',{p_token:vReadToken(),p_email:email});}catch(eP){if(!eP.missing)throw eP;}}
     if(PS&&PS.private)canSeeStats=false;
     else if(PS){
       // итоги посчитал сервер
       tA=+PS.attempts||0;tC=+PS.correct||0;mastered=+PS.mastered||0;solved=+PS.solved||0;acc=tA?Math.round(tC/tA*100):0;
       exams=new Array(+PS.exams||0);dW=+PS.wins||0;dL=+PS.losses||0;dT=+PS.ties||0;
     }
-    if(canSeeStats&&!PS){
+    if(canSeeStats&&!PS&&!byPub){
       prog=await sbGet('progress','user_email=eq.'+encodeURIComponent(email)+'&select=correct_count,attempt_count');
       prog.forEach(function(p){tA+=p.attempt_count;tC+=p.correct_count;if(p.attempt_count>=2&&p.correct_count/p.attempt_count>=0.8)mastered++;});
       acc=tA?Math.round(tC/tA*100):0;
@@ -8232,7 +8233,7 @@ async function renderLB(){
       if(!top)top=await sbRpc('leaderboard_top',{p_token:vReadToken(),p_top:LB_TOP});
       if(top&&top.top){
         VITA_LBTOP=true;
-        var conv=function(t){return {name:t.name,email:t.email,avatar:t.avatar||'',frame:t.frame||'',frames:t.frames||'',owned_items:t.owned_items||'',profile_bg:t.profile_bg||'',priv:!!t.priv,acc:t.acc,solved:t.solved,score:t.score,ex:t.ex,duelWins:t.wins,pos:t.pos,isMe:S.user&&t.email===S.user.email};};
+        var conv=function(t){return {name:t.name,email:t.email,avatar:t.avatar||'',frame:t.frame||'',frames:t.frames||'',owned_items:t.owned_items||'',profile_bg:t.profile_bg||'',priv:!!t.priv,acc:t.acc,solved:t.solved,score:t.score,ex:t.ex,duelWins:t.wins,pos:t.pos,pub_id:t.pub_id,isMe:S.user&&(t.pub_id?t.pub_id===S.user.pub_id:t.email===S.user.email)};};
         var ranked=top.top.map(conv),notYet=[];
         if(top.me){if(top.prev)ranked.push(conv(top.prev));ranked.push(conv(top.me));}
         if(top.soon&&S.user)notYet.push({name:S.user.name,solved:+top.soon.solved||0,isMe:true});
@@ -8343,7 +8344,7 @@ function lbWinners(){
   var w=(LB_CACHE&&LB_CACHE.winners)||[];if(!w.length)return;
   var wm=LB_CACHE.wmonth?LB_MG[+LB_CACHE.wmonth.slice(5,7)-1]:'';
   showModal('Победители '+wm,'<div class="lb-wl">'+w.map(function(e){
-    return '<button type="button" class="lb-wl-it" onclick="closeModal();viewProfile(\''+encodeURIComponent(e.email)+'\')"><span class="lb-wl-n p'+e.pos+'">'+e.pos+'</span>'
+    return '<button type="button" class="lb-wl-it" onclick="closeModal();viewProfile(\''+encodeURIComponent(e.pub_id||e.email)+'\')"><span class="lb-wl-n p'+e.pos+'">'+e.pos+'</span>'
       +renderAvatar(e,40)+'<span class="lb-wl-nm">'+esc(e.name)+'</span><b>'+e.score+'</b></button>';}).join('')+'</div>');
 }
 function renderLBList(data){
@@ -8361,7 +8362,7 @@ function renderLBList(data){
       var e=ranked[idx];if(!e)return;
       var cls=['p1','p2','p3'][idx],pts=e.score+' '+vplural(e.score,'очко','очка','очков');
       // корона — отдельной строкой над аватаркой: не налезает на рамки из магазина
-      html+='<button type="button" class="lb-col '+cls+'" onclick="viewProfile(\''+encodeURIComponent(e.email)+'\')" aria-label="'+(idx+1)+' место: '+esc(e.name)+', '+pts+'">'
+      html+='<button type="button" class="lb-col '+cls+'" onclick="viewProfile(\''+encodeURIComponent(e.pub_id||e.email)+'\')" aria-label="'+(idx+1)+' место: '+esc(e.name)+', '+pts+'">'
         +'<span class="lb-cr" aria-hidden="true">'+(idx===0?'<i class="ti ti-crown"></i>':'')+'</span>'
         +'<span class="lb-col-av">'+renderAvatar(e,idx===0?76:60)+'</span>'
         +'<span class="lb-col-nm">'+esc(String(e.name||'').split(' ')[0])+(e.isMe?' <span class="lb-you">вы</span>':'')+'</span>'
@@ -8376,11 +8377,11 @@ function renderLBList(data){
         if(e.pos)i=e.pos-1;
         var bg=lbRowBg(e);
         var hasBg=bg.hasBg;
-        return '<div class="lb-row'+(e.isMe?' me':'')+(hasBg?' has-bg':'')+'" onclick="viewProfile(\''+encodeURIComponent(e.email)+'\')">'
+        return '<div class="lb-row'+(e.isMe?' me':'')+(hasBg?' has-bg':'')+'" onclick="viewProfile(\''+encodeURIComponent(e.pub_id||e.email)+'\')">'
           +(hasBg?bg.layer:'')
           +'<div class="lb-rank">'+(i+1)+'</div>'
           +'<div class="lb-av">'+renderAvatar(e,38)+'</div>'
-          +'<div class="lb-info"><div class="lb-name">'+esc(e.name)+(typeof vpBadge==='function'?vpBadge(e.email):'')+(e.isMe?' <span class="lb-you">вы</span>':'')+'</div>'
+          +'<div class="lb-info"><div class="lb-name">'+esc(e.name)+(typeof vpBadge==='function'?vpBadge(e.pub_id||e.email):'')+(e.isMe?' <span class="lb-you">вы</span>':'')+'</div>'
           +'<div class="lb-sub">'+((e.priv&&!e.isMe&&!S.isSuper&&!S.isAdm)?'<i class="ti ti-lock"></i> закрыт':(e.solved+' решено · '+e.acc+'%'+(e.duelWins?' · <i class="ti ti-swords"></i>'+e.duelWins:'')))+'</div></div>'
           +'<div class="lb-score">'+e.score+'</div></div>';
   };
