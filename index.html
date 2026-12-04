@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
+<head><meta name="vita-build" content="20261204132614">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Vita</title>
@@ -3861,6 +3861,9 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 .bd-bat.bd-batp{gap:6px;padding:0 14px;color:#2A1600;background:linear-gradient(100deg,#FFC145,#FF8A3D);box-shadow:0 4px 0 #B85A12}
 .bd-bat.bd-batp i{font-size:17px}
 .bd-bat.bd-batp b{font-size:15px;font-weight:900;color:#2A1600}
+/* подарок «Галактика»: звёзды фона накрывали кнопку «Забрать» и всё замирало */
+.bg-galaxy::after{pointer-events:none}
+.gPreview>div{position:relative;overflow:hidden}
 </style>
 </head>
 <body>
@@ -8481,13 +8484,12 @@ function showGiftBox(g){
     +'</div>';
   document.body.appendChild(ov);
   launchConfetti();
-  document.getElementById('giftOkBtn').addEventListener('click',function(){
-    ov.remove();
-    // пометить доставленным
-    if(dbOK&&g.id){try{sbPatch('gift_notifications','id=eq.'+g.id,{delivered:true});}catch(e){}}
-    // следующий подарок если есть
-    setTimeout(showNextGift,300);
-  });
+  // доставленным помечаем сразу при показе: если окно когда-нибудь сломается, оно не будет открываться при каждом входе
+  if(dbOK&&g.id){try{sbPatch('gift_notifications','id=eq.'+g.id,{delivered:true});}catch(e){}}
+  var done=false,take=function(){if(done)return;done=true;ov.remove();setTimeout(showNextGift,300);};
+  document.getElementById('giftOkBtn').addEventListener('click',take);
+  // закрыть можно и тапом мимо окна — экран никогда не «замирает»
+  ov.addEventListener('click',function(e){if(e.target===ov)take();});
 }
 function launchConfetti(){
   var colors=['#f5a623','#4f8ef7','#22d07a','#f04060','#a78bfa','#ffd700'];
@@ -17950,6 +17952,118 @@ async function acRateSave(){
   if(!(v>=1000&&v<=100000)){if(m)m.textContent='Введите число от 1 000 до 100 000';return;}
   try{await vRpc('admin_set_usd_uzs',{p_token:vAdminToken(),p_rate:v});AC.rate=v;if(AC.d)AC.d.rate=v;closeModal();acRender();toast2('Курс сохранён');}
   catch(e){if(m)m.textContent=e.message||'Не сохранилось';}
+}
+// ===== VITA · СИНХРОНИЗАЦИЯ: всё новое приходит само, без «обнови страницу» =====
+// 1) Раз в 15 с (пока Vita открыта) — один лёгкий запрос vita_pulse: блокировка, подписка, подарки, монеты, вопросы, новости.
+// 2) Раз в минуту — version.json: вышла новая версия сайта → тихо перезагружаемся, когда студент ничем не занят.
+var VS={last:null,t:null,busy:false,off:false,ver:null,verT:0,upd:null,pend:{},at:0,again:false};
+function vsBusy(){
+  // посреди теста, дуэли, доски или пока что-то печатает — не трогаем экран
+  if(document.querySelector('#pg-exam.on,#pg-trainer.on,#pg-flashcards.on,#pg-duels.on'))return true;
+  try{if(typeof CUR_DUEL!=='undefined'&&CUR_DUEL)return true;}catch(e){}
+  try{if(BD&&BD.el&&(BD.view==='play'||BD.view==='wait'))return true;}catch(e){}
+  var a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')&&String(a.value||'').trim())return true;
+  var m=document.getElementById('modal');if(m&&m.style.display==='flex')return true;
+  return false;
+}
+async function vsPulse(){
+  if(VS.off||!S.user||!S.token||document.visibilityState==='hidden'){if(!S.user)rtStop();return;}
+  if(VS.busy){VS.again=true;return;}
+  VS.busy=true;VS.at=Date.now();
+  try{
+    var p=await vRpc('vita_pulse',{p_token:S.token});
+    if(!p)return;
+    if(!p.ok){vsLost(p);return;}
+    if(p.rt)rtUse(p.rt);
+    var o=VS.last;VS.last=p;if(!o)return;            // первый ответ — запоминаем, что есть сейчас
+    if(o.me!==p.me)vSyncMe();
+    if(o.sub!==p.sub){var was=!!(VP&&VP.plus);await vpLoad(true);
+      if(VP&&VP.plus&&!was)toast2('Vita+ активна — без лимитов до '+vpDate(VP.until,true));
+      try{if(document.querySelector('#pg-home.on'))renderHome();if(document.querySelector('#pg-profile.on'))renderProfile();}catch(e){}}
+    if(p.gifts>0&&(o.gifts!==p.gifts||VS.pend.gift))VS.pend.gift=true;
+    if(o.qb!==p.qb)VS.pend.qb=true;
+    if(o.news!==p.news||o.polls!==p.polls)VS.pend.news=true;
+    vsApply();
+  }catch(e){if(e&&e.missing)VS.off=true;}             // база ещё без v31 — молча ждём обновления
+  finally{VS.busy=false;if(VS.again){VS.again=false;setTimeout(vsPulse,200);}}
+}
+// то, что меняет экран, показываем, когда студент не занят (подарок не выскочит посреди теста)
+function vsApply(){
+  if(vsBusy())return;
+  if(VS.pend.gift){VS.pend.gift=false;try{checkGifts();}catch(e){}}
+  if(VS.pend.qb){VS.pend.qb=false;try{VQB.at=0;vLoadQuestions().then(function(ok){if(ok)vQAfterLoad();});}catch(e){}}
+  if(VS.pend.news){VS.pend.news=false;(async function(){try{newsCache=await sbGet('news','order=created_at.desc');await loadPolls();updNotifBadges();
+    if(document.querySelector('#pg-news.on'))renderNews();}catch(e){}})();}
+}
+// аккаунт заблокировали / вход закрыли — сразу, даже посреди теста
+function vsLost(p){
+  VS.last=null;rtStop();
+  if(p.why==='status'&&(p.status==='blocked'||p.status==='rejected'||p.status==='pending')){
+    try{closeModal();}catch(e){}
+    try{doLogout();}catch(e){}
+    try{if(typeof isTG==='function'&&isTG()&&TG&&TG.initData){tgAutoLogin();return;}}catch(e){}
+    try{vShowDenied(p.status);}catch(e){}
+    return;
+  }
+  try{vSessionLost();}catch(e){}
+}
+// ---------- новая версия сайта ----------
+function vsBuild(){var m=document.querySelector('meta[name="vita-build"]');return m?m.getAttribute('content'):'';}
+async function vsVersion(){
+  var mine=vsBuild();if(!mine||location.protocol==='file:'||document.visibilityState==='hidden')return;
+  if(Date.now()-VS.verT<50000&&!VS.upd)return;VS.verT=Date.now();
+  if(!VS.upd){try{var r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;var j=await r.json();
+    if(j&&j.b&&String(j.b)!==mine)VS.upd=String(j.b);}catch(e){return;}}
+  if(VS.upd&&!vsBusy()&&!vsMidStudy())vsReload();
+}
+// читает конспект — тоже подождём, чтобы не сбить место; обновимся, когда вернётся на главную или в приложение
+function vsMidStudy(){var p=document.querySelector('#pg-study.on');return !!(p&&p.querySelector('.study-reader-hero'));}
+function vsReload(){
+  try{sessionStorage.setItem('vitaUpdated','1');}catch(e){}
+  // новый адрес с ?v= — так Telegram и браузер не возьмут старую копию из кэша; данные Telegram (#...) сохраняем
+  var u=new URL(location.href);u.searchParams.set('v',VS.upd);location.replace(u.pathname+u.search+u.hash);
+}
+// с живым каналом Realtime сигналы приходят сразу — тогда сами спрашиваем реже (раз в минуту, на всякий случай)
+function vsTick(){if(!(RT.ok&&Date.now()-VS.at<60000))vsPulse();vsVersion();if(!VS.busy)vsApply();}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){VS.verT=0;rtWake();vsPulse();vsVersion();}else rtSleepSoon();});
+window.addEventListener('focus',function(){vsPulse();});
+setInterval(vsTick,15000);
+setTimeout(function(){vsTick();try{if(sessionStorage.getItem('vitaUpdated')){sessionStorage.removeItem('vitaUpdated');setTimeout(function(){toast2('Vita обновилась');},1500);}}catch(e){}},4000);
+// ---------- Supabase Realtime: база сама шлёт сигнал «у тебя что-то поменялось» ----------
+// Личный канал vu-… (ключ знает только этот студент) + общий vita-all. В сигнале нет данных — получив его,
+// спрашиваем vita_pulse по своему входу. Канал упал — работает опрос раз в 15 с, как раньше.
+var RT={ws:null,topic:'',ok:false,ref:0,hb:null,retry:0,rt:null,sleepT:null,joined:{}};
+function rtUse(topic){if(topic===RT.topic&&RT.ws)return;RT.topic=topic;rtStop(true);rtStart();}
+function rtStart(){
+  if(RT.ws||!RT.topic||typeof WebSocket==='undefined'||document.visibilityState==='hidden')return;
+  var ws;try{ws=new WebSocket((window.VITA_RT_URL||SB_URL.replace(/^http/,'ws')+'/realtime/v1/websocket')+'?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0');}catch(e){rtLater();return;}
+  RT.ws=ws;RT.joined={};
+  ws.onopen=function(){
+    [RT.topic,'vita-all'].forEach(function(t){rtSend('realtime:'+t,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false},private:false}},true);});
+    clearInterval(RT.hb);RT.hb=setInterval(function(){rtSend('phoenix','heartbeat',{});},25000);
+  };
+  ws.onmessage=function(m){var j;try{j=JSON.parse(m.data);}catch(e){return;}if(!j)return;
+    if(j.event==='phx_reply'&&j.join_ref&&j.topic!=='phoenix'){var good=j.payload&&j.payload.status==='ok';RT.joined[j.topic]=good;
+      RT.ok=!!RT.joined['realtime:'+RT.topic];if(good)RT.retry=0;return;}
+    if(j.event==='phx_error'||j.event==='phx_close'){RT.joined[j.topic]=false;RT.ok=!!RT.joined['realtime:'+RT.topic];return;}
+    if(j.event==='broadcast'&&j.payload)rtSignal(j.topic,j.payload.event);};
+  ws.onclose=function(){if(RT.ws!==ws)return;RT.ws=null;RT.ok=false;clearInterval(RT.hb);rtLater();};
+  ws.onerror=function(){};
+}
+function rtSend(topic,event,payload,join){if(!RT.ws||RT.ws.readyState!==1)return;var r=String(++RT.ref);
+  try{RT.ws.send(JSON.stringify({topic:topic,event:event,payload:payload||{},ref:r,join_ref:join?r:null}));}catch(e){}}
+function rtLater(){clearTimeout(RT.rt);if(!RT.topic||document.visibilityState==='hidden')return;
+  var d=[1000,2000,5000,10000,30000][Math.min(RT.retry++,4)];RT.rt=setTimeout(rtStart,d);}
+function rtStop(keepTopic){clearTimeout(RT.rt);clearInterval(RT.hb);RT.ok=false;var w=RT.ws;RT.ws=null;if(w){try{w.close();}catch(e){}}if(!keepTopic)RT.topic='';}
+// Vita свернули — через минуту отключаемся (не держим связь зря), вернулись — сразу снова на связи
+function rtSleepSoon(){clearTimeout(RT.sleepT);RT.sleepT=setTimeout(function(){if(document.visibilityState==='hidden')rtStop(true);},60000);}
+function rtWake(){clearTimeout(RT.sleepT);if(RT.topic&&!RT.ws){RT.retry=0;rtStart();}}
+var RT_SIG_T=null;
+function rtSignal(topic,ev){
+  // общий сигнал получают все сразу — разносим запросы по времени (0–3 с), чтобы не ударить по базе разом
+  var d=topic==='realtime:vita-all'?Math.floor(Math.random()*3000):150;
+  if(ev==='status'||ev==='sess')d=0;
+  clearTimeout(RT_SIG_T);RT_SIG_T=setTimeout(vsPulse,d);
 }
 // ===== VITA · КОНЕЦ БЛОКА «ЛАБОРАТОРИЯ» =====
 </script>
