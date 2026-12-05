@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><meta name="vita-build" content="20261205115328">
+<head><meta name="vita-build" content="20261205123648">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Vita</title>
@@ -3505,8 +3505,8 @@ html.dark .stm-b{color:#B9A2FF}html.dark .stm-b.grp{color:#8DB7FF}html.dark .stm
 .hm-go:active{transform:translateY(3px);box-shadow:0 2px 0 #021009}
 /* доска */
 .hm-board{position:relative;overflow:hidden;display:block;width:100%;margin-top:14px;border:0;border-radius:28px;padding:18px;min-height:196px;color:#fff;
- background:radial-gradient(90% 120% at 100% 0%,rgba(255,92,122,.45),transparent 60%),linear-gradient(150deg,#3D6BFF,#6A4DFF);box-shadow:0 7px 0 #3326B8}
-:root:not([data-light]) .hm-board{background:radial-gradient(90% 120% at 100% 0%,rgba(255,92,122,.35),transparent 60%),linear-gradient(150deg,#232A55,#1A1F38);box-shadow:0 7px 0 #070914}
+ background:radial-gradient(90% 120% at 100% 0%,var(--hmg,rgba(255,92,122,.45)),transparent 60%),linear-gradient(150deg,#3D6BFF,#6A4DFF);box-shadow:0 7px 0 #3326B8}
+:root:not([data-light]) .hm-board{background:radial-gradient(90% 120% at 100% 0%,var(--hmg,rgba(255,92,122,.35)),transparent 60%),linear-gradient(150deg,#232A55,#1A1F38);box-shadow:0 7px 0 #070914}
 .hm-board::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1.3px,transparent 1.4px);background-size:22px 22px;pointer-events:none}
 .hm-doodle{position:absolute;right:22px;top:14px;opacity:.55}
 .hm-new{position:relative;display:inline-block;padding:4px 10px;border-radius:999px;background:#FF5C7A;font-size:12px;font-weight:800}
@@ -3514,7 +3514,15 @@ html.dark .stm-b{color:#B9A2FF}html.dark .stm-b.grp{color:#8DB7FF}html.dark .stm
 .hm-board small{position:relative;display:block;font-size:14px;font-weight:600;opacity:.88;margin-top:6px;max-width:170px;line-height:1.3}
 .hm-play{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:14px;height:44px;padding:0 16px;border-radius:15px;background:#fff;color:#3326B8;font-weight:800;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 :root:not([data-light]) .hm-play{color:#1A1F38}
-.hm-masc{position:absolute;right:6px;bottom:-14px;width:136px;height:176px}
+.hm-masc{position:absolute;right:-10px;bottom:-22px;width:150px;height:150px;transform:rotate(-8deg);pointer-events:none}
+.hm-masc svg{display:block;width:100%;height:100%;overflow:visible}
+.hm-masc .mouth .open{opacity:0}
+.hm-masc .pp{transform:translateX(-2.6px)}
+.hm-masc .eyes{transform-box:fill-box;transform-origin:center;animation:bdBlink2 5.2s infinite}
+.hm-masc .bod{transform-box:fill-box;transform-origin:50% 100%;animation:hmBob 4s ease-in-out infinite}
+@keyframes hmBob{50%{transform:translateY(-3px) scale(1.02,.98)}}
+@media (prefers-reduced-motion:reduce){.hm-masc .bod{animation:none}}
+.hm-board.hm-ms-cell{--hmg:rgba(45,208,143,.42)}.hm-board.hm-ms-owl{--hmg:rgba(139,108,255,.5)}.hm-board.hm-ms-drop{--hmg:rgba(255,92,122,.42)}
 /* спросить ИИ */
 .hm-ask{display:flex;align-items:center;gap:8px;margin-top:14px;height:62px;padding:0 8px 0 4px;border-radius:20px;box-shadow:0 4px 0 var(--edge);border:2px solid transparent;
  background-image:linear-gradient(var(--hm-card),var(--hm-card)),linear-gradient(90deg,#16B98A,#3D82FF,#8B5CF6);background-origin:border-box;background-clip:padding-box,border-box}
@@ -3909,11 +3917,26 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 #bdRoot .bd-tip{position:absolute;left:-6px;top:-6px;z-index:2;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 16px 4px rgba(255,255,255,.5);opacity:0;pointer-events:none;transition:opacity .2s}
 #bdRoot .bd-tip.on{opacity:1}
 #bdRoot .bd-mascot{display:block;flex:none;width:auto;height:auto}
-#bdRoot .bd-mascot.hero{width:clamp(96px,17vh,150px);aspect-ratio:1;animation:bdFloat 4s ease-in-out infinite;filter:drop-shadow(0 18px 30px rgba(45,208,143,.22))}
+#bdRoot .bd-mascot.hero{width:clamp(88px,16vh,146px);aspect-ratio:1;animation:bdFloat 4s ease-in-out infinite;filter:drop-shadow(0 18px 30px var(--ms-glow,rgba(45,208,143,.3)))}
+#bdRoot .bd-hero-ms{padding:0;border:none;background:none;border-radius:50%}
+#bdRoot .bd-mschip{display:inline-flex;align-items:center;gap:6px;height:36px;margin-top:2px;padding:0 12px 0 14px;border-radius:18px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--bd-tx2);font-size:14px;font-weight:800}
+#bdRoot .bd-mschip b{color:var(--ms,#2DD08F);font-size:16px;font-weight:900}
+#bdRoot .bd-mschip i{font-size:16px}
+#bdRoot .bd-mschip:active,#bdRoot .bd-hero-ms:active{transform:translateY(2px)}
+#bdRoot .bd-wsteps{list-style:none;margin:8px 0 0;padding:14px 16px;width:min(100%,320px);box-sizing:border-box;border-radius:20px;background:var(--bd-card);border:2px solid var(--bd-line);display:flex;flex-direction:column;gap:12px;text-align:left}
+#bdRoot .bd-wsteps li{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:800;color:#7D84A6}
+#bdRoot .bd-wsteps li span{width:26px;height:26px;flex:none;box-sizing:border-box;border-radius:50%;border:2px solid #343B60;display:grid;place-items:center}
+#bdRoot .bd-wsteps li.on{color:#fff}
+#bdRoot .bd-wsteps li.on span{border:none;background:var(--ms,#2DD08F);animation:bdWsP 1.2s ease-out infinite}
+#bdRoot .bd-wsteps li.on span::after{content:"";width:9px;height:9px;border-radius:50%;background:#0E1120}
+#bdRoot .bd-wsteps li.done{color:var(--bd-tx2)}
+#bdRoot .bd-wsteps li.done span{border:none;background:rgba(255,255,255,.08);color:var(--ms,#2DD08F);font-size:15px}
+@keyframes bdWsP{0%{box-shadow:0 0 0 0 var(--ms-glow,rgba(45,208,143,.5))}100%{box-shadow:0 0 0 10px transparent}}
+@media (prefers-reduced-motion:reduce){#bdRoot .bd-wsteps li.on span{animation:none}}
 #bdRoot .bd-wait .bd-mascot{width:110px;height:110px}
 #bdRoot .bd-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #bdRoot .bd-pk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border-radius:20px;border:2px solid transparent;background:var(--bd-card)}
-#bdRoot .bd-pk[aria-pressed=true]{border-color:#2DD08F;background:#18303A}
+#bdRoot .bd-pk[aria-pressed=true]{border-color:var(--ms,#2DD08F);background:rgba(255,255,255,.07)}
 #bdRoot .bd-pv{width:62px;height:62px;margin-bottom:4px}
 #bdRoot .bd-pk b{font-size:16px;font-weight:800}
 #bdRoot .bd-pk small{font-size:12.5px;font-weight:700;color:var(--bd-tx2)}
@@ -3922,7 +3945,7 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 #bdRoot .bd-seg button{flex:1;height:44px;border-radius:14px;border:2px solid transparent;background:var(--bd-card);font-weight:800}
 #bdRoot .bd-seg button[aria-pressed=true]{border-color:#2DD08F}
 #bdRoot .bd-st-act{align-items:center}#bdRoot .bd-st-act>i{font-size:20px;color:#7FB2FF}
-#bdRoot .bd-go{width:100%;height:52px;border:none;border-radius:26px;background:#2DD08F;color:#08261A;font-size:17px;font-weight:900;margin-top:4px}
+#bdRoot .bd-go{width:100%;height:52px;border:none;border-radius:26px;background:var(--ms,#2DD08F);color:#0E1120;font-size:17px;font-weight:900;margin-top:4px}
 #bdRoot .bd-cardr{filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
 #bdRoot .bd-opt{cursor:pointer}#bdRoot .bd-opt:focus{outline:none}#bdRoot .bd-opt:focus-visible rect{stroke:#2DD08F;stroke-width:3}
 #bdRoot .bd-optt{font:600 16px 'Nunito',sans-serif}
@@ -12465,12 +12488,15 @@ function hmWeak(QS){
     +'<span class="hm-weak-ic" aria-hidden="true">'+m.icon+'</span><span class="hm-weak-t">Отстаёт: <b>'+esc(m.label)+'</b></span>'
     +'<span class="hm-weak-pc">'+best.st.pct+'%</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>';
 }
+// карточка доски на главной: выбранный персонаж и его цвет (его же голос на доске)
+function hmBoardMs(){try{var k=bdMsKey()||'cell';return {k:k,name:BD_MS[k].name,svg:bdMsSvg(k,'hm')};}catch(e){return {k:'cell',name:'Клетка',svg:''};}}
 function hmBoard(){
-  return '<button type="button" class="hm-board" onclick="bdOpen()">'
+  var m=hmBoardMs();
+  return '<button type="button" class="hm-board hm-ms-'+m.k+'" onclick="bdOpen()">'
     +'<svg class="hm-doodle" width="70" height="44" viewBox="0 0 70 44" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 30 h12 l6 -16 l9 26 l7 -18 h28"/></svg>'
-    +'<span class="hm-new">Новое</span><b>Объясни на доске</b><small>Нарисую схему и расскажу голосом</small>'
+    +'<span class="hm-new">Новое</span><b>Объяснение на доске</b><small>'+esc(m.name)+' нарисует схему и расскажет голосом</small>'
     +'<span class="hm-play"><i class="ti ti-player-play-filled" aria-hidden="true"></i>Выбрать тему</span>'
-    +'<svg class="hm-masc" viewBox="-10 -78 66 86" aria-hidden="true"><path d="M7 -11 L0 0" stroke="#F4F1E8" stroke-width="5.5" stroke-linecap="round"/><path d="M9 -14 Q15 -21 21 -25" fill="none" stroke="#0D1020" stroke-width="7" stroke-linecap="round"/><path d="M9 -14 Q15 -21 21 -25" fill="none" stroke="#FFD0D9" stroke-width="3.6" stroke-linecap="round"/><g transform="rotate(-20 30 -41)"><rect x="13" y="-66" width="34" height="50" rx="17" fill="#F4F1E8"/><path d="M13 -41 L13 -49 A17 17 0 0 1 47 -49 L47 -41 Z" fill="#FF5C7A"/><ellipse cx="22" cy="-56" rx="3.2" ry="5" fill="#FFB3C1" transform="rotate(20 22 -56)"/><path d="M13 -41 H47" stroke="#0D1020" stroke-width="2"/><rect x="13" y="-66" width="34" height="50" rx="17" fill="none" stroke="#0D1020" stroke-width="3"/><circle cx="24" cy="-32" r="3.3" fill="#14182B"/><circle cx="36" cy="-32" r="3.3" fill="#14182B"/><circle cx="25" cy="-33.2" r="1.1" fill="#fff"/><circle cx="37" cy="-33.2" r="1.1" fill="#fff"/><circle cx="20" cy="-26" r="2.6" fill="#FF9FB0" opacity=".7"/><circle cx="40" cy="-26" r="2.6" fill="#FF9FB0" opacity=".7"/><path d="M26.5 -25.5 Q30 -21.5 33.5 -25.5" fill="none" stroke="#14182B" stroke-width="2.2" stroke-linecap="round"/></g></svg>'
+    +'<span class="hm-masc" aria-hidden="true">'+m.svg+'</span>'
     +'</button>';
 }
 function hmAsk(){
@@ -16117,7 +16143,7 @@ function bdFonts(){
 }
 // персонажи доски: Клетка, Сова, Капля. У каждого свой голос (Google и похожий Яндекс — в боте). Выбор запоминается
 var BD_MSN=0,BD_MS={
- cell:{name:'Клетка',hint:'тёплый голос',ph:{pitch:1.12,rate:1.02,sex:'f'},svg:function(u){return `<g class="bod">
+ cell:{name:'Клетка',hint:'тёплый голос',hintI:'тёплым голосом',acc:'#2DD08F',glow:'rgba(45,208,143,.42)',ph:{pitch:1.12,rate:1.02,sex:'f'},svg:function(u){return `<g class="bod">
   <path d="M40 12C58 11 71 26 70 45C69 63 56 73 40 72C22 72 10 61 10 44C10 26 23 13 40 12Z" fill="#2DD08F" stroke="#0E5C3F" stroke-width="2.6"/>
   <ellipse cx="31" cy="27" rx="13" ry="7.5" fill="#8BEDC6" opacity=".55"/><circle cx="57" cy="28" r="6.2" fill="#1A9A67"/><circle cx="55.4" cy="26.4" r="1.9" fill="#A6F2D4"/>
   <circle cx="20" cy="40" r="1.8" fill="#1A9A67" opacity=".7"/><circle cx="62" cy="47" r="1.6" fill="#1A9A67" opacity=".7"/>
@@ -16125,7 +16151,7 @@ var BD_MSN=0,BD_MS={
   <g class="eyes"><ellipse cx="31" cy="45" rx="7.6" ry="8.6" fill="#fff"/><ellipse cx="49" cy="45" rx="7.6" ry="8.6" fill="#fff"/>
   <g class="pp"><circle cx="31" cy="46" r="4.1" fill="#0B1B2B"/><circle cx="49" cy="46" r="4.1" fill="#0B1B2B"/><circle cx="32.5" cy="44.3" r="1.4" fill="#fff"/><circle cx="50.5" cy="44.3" r="1.4" fill="#fff"/></g></g>
   <g class="mouth"><path class="smile" d="M35 59.5Q40 63.5 45 59.5" stroke="#0E5C3F" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse class="open" cx="40" cy="61" rx="3.6" ry="3.1" fill="#0E5C3F"/></g></g>`;}},
- owl:{name:'Сова',hint:'низкий голос',ph:{pitch:.72,rate:.92,sex:'m'},svg:function(u){return `<g class="bod">
+ owl:{name:'Сова',hint:'низкий голос',hintI:'низким голосом',acc:'#A784FF',glow:'rgba(139,108,255,.48)',ph:{pitch:.72,rate:.92,sex:'m'},svg:function(u){return `<g class="bod">
   <path d="M19 25L23 9L32 19ZM61 25L57 9L48 19Z" fill="#7650D6" stroke="#3E2590" stroke-width="2" stroke-linejoin="round"/>
   <path d="M40 15C60 15 68 31 68 48C68 64 56 74 40 74C24 74 12 64 12 48C12 31 20 15 40 15Z" fill="#A784FF" stroke="#3E2590" stroke-width="2.6"/>
   <path d="M15 45C9 55 12 66 23 69C20 60 21 52 15 45ZM65 45C71 55 68 66 57 69C60 60 59 52 65 45Z" fill="#7650D6"/>
@@ -16135,7 +16161,7 @@ var BD_MSN=0,BD_MS={
   <g class="pp"><circle cx="29.5" cy="37.5" r="4.4" fill="#1B1240"/><circle cx="50.5" cy="37.5" r="4.4" fill="#1B1240"/><circle cx="31" cy="35.8" r="1.4" fill="#fff"/><circle cx="52" cy="35.8" r="1.4" fill="#fff"/></g></g>
   <g class="mouth"><path class="smile" d="M36.5 47.5H43.5L40 52.5Z" fill="#FFBE3D" stroke="#B57A00" stroke-width="1.4" stroke-linejoin="round"/><path class="open" d="M36 47H44L40 55Z" fill="#FFBE3D" stroke="#B57A00" stroke-width="1.4" stroke-linejoin="round"/></g>
   <ellipse cx="34" cy="74" rx="4" ry="2.4" fill="#FFBE3D"/><ellipse cx="46" cy="74" rx="4" ry="2.4" fill="#FFBE3D"/></g>`;}},
- drop:{name:'Капля',hint:'звонкий голос',ph:{pitch:1.38,rate:1.08,sex:'f'},svg:function(u){return `<defs><linearGradient id="bdDg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF97AE"/><stop offset="1" stop-color="#E8456E"/></linearGradient></defs><g class="bod">
+ drop:{name:'Капля',hint:'звонкий голос',hintI:'звонким голосом',acc:'#FF6F8E',glow:'rgba(255,92,122,.42)',ph:{pitch:1.38,rate:1.08,sex:'f'},svg:function(u){return `<defs><linearGradient id="bdDg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF97AE"/><stop offset="1" stop-color="#E8456E"/></linearGradient></defs><g class="bod">
   <path d="M40 8C47 23 66 36 66 53C66 66 55 75 40 75C25 75 14 66 14 53C14 36 33 23 40 8Z" fill="url(#bdDg${u})" stroke="#A82852" stroke-width="2.6" stroke-linejoin="round"/>
   <path d="M25 46C25 38 30 31 35 27" stroke="#FFD6DF" stroke-width="4" stroke-linecap="round" fill="none" opacity=".85"/>
   <circle cx="23" cy="62" r="3.2" fill="#FFC2CF" opacity=".6"/><circle cx="57" cy="62" r="3.2" fill="#FFC2CF" opacity=".6"/>
@@ -16151,7 +16177,12 @@ function bdMsSet(k,hello){if(!BD_MS[k])return;BD.ms=k;try{localStorage.setItem('
   document.querySelectorAll('#bdRoot .bd-pk').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.k===k));});
   var m=document.getElementById('bdMs');if(m)m.innerHTML=bdMsSvg(k,'p');
   document.querySelectorAll('#bdRoot .bd-mascot').forEach(function(e){e.innerHTML=bdMsSvg(k);});
+  var ch=document.getElementById('bdMsChip');if(ch)ch.querySelector('b').textContent=BD_MS[k].name;
+  bdMsTheme();
+  try{document.querySelectorAll('.hm-board').forEach(function(e){e.outerHTML=hmBoard();});}catch(e){}
   if(hello)bdMsHello(k);}
+// цвет персонажа — для подсветки, кнопок выбора и шагов ожидания
+function bdMsTheme(){if(!BD.el)return;var m=BD_MS[BD.ms]||BD_MS.cell;BD.el.style.setProperty('--ms',m.acc);BD.el.style.setProperty('--ms-glow',m.glow);}
 // послушать голос персонажа: короткое приветствие его голосом из бота (тем же, что озвучивает доску)
 async function bdMsHello(k){
   if(BD.view==='play'&&BD.playing)return;
@@ -16159,9 +16190,11 @@ async function bdMsHello(k){
   try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S.token||vAdminToken(),voice:k})});var j=await r.json();
     if(j&&j.url&&BD.ms===k){var a=BD.hello||(BD.hello=new Audio());a.src=j.url;var pl=a.play();if(pl&&pl.catch)pl.catch(function(){});}}catch(e){}
 }
-function bdMsFirst(){
-  if(document.querySelector('#bdRoot .bd-first'))return;
-  BD.el.insertAdjacentHTML('beforeend','<div class="bd-sheet bd-first" role="dialog" aria-label="Выберите персонажа"><div class="bd-sh-h"><b>Выберите персонажа</b></div>'
+function bdMsFirst(){bdMsSheet(true);}
+// выбрать персонажа: при первом открытии и потом — нажатием на персонажа на стартовом экране
+function bdMsSheet(first){
+  if(document.querySelector('#bdRoot .bd-mssheet'))return;
+  BD.el.insertAdjacentHTML('beforeend','<div class="bd-sheet bd-mssheet'+(first?' bd-first':'')+'" role="dialog" aria-label="Выберите персонажа"><div class="bd-sh-h"><b>Выберите персонажа</b></div>'
     +bdMsPick()+'<button type="button" class="bd-go" onclick="bdMsSet(BD.ms);this.closest(\'.bd-sheet\').remove()">Готово</button></div>');
 }
 function bdBackBtn(){return '<button type="button" class="bd-pill bd-back" onclick="bdBack()" aria-label="Назад"><i class="ti ti-chevron-left" aria-hidden="true"></i><span>Назад</span></button>';}
@@ -16169,6 +16202,7 @@ function bdOpen(o){
   if(!S.user&&!S.isAdm){showLoginWall();return;}
   o=o||{};bdFonts();BD.ms=bdMsKey()||'cell';
   if(!BD.el){BD.el=document.createElement('div');BD.el.id='bdRoot';BD.el.setAttribute('role','dialog');BD.el.setAttribute('aria-label','Доска');document.body.appendChild(BD.el);}
+  bdMsTheme();
   BD.ctx={qid:o.qid||'',topicId:o.topicId||'',quote:o.quote||''};
   document.body.classList.add('bd-open');
   // в Telegram сверху уже есть его кнопка «Назад» — свою не показываем, чтобы не было двух
@@ -16189,7 +16223,8 @@ function bdStart(){
   var h='<div class="bd-start"><div class="bd-top">'+bdBackBtn()
     +'<button type="button" class="bd-sq" onclick="bdHistory()" aria-label="Мои объяснения"><i class="ti ti-history" aria-hidden="true"></i></button>'
     +'<span class="bd-sp"></span><button type="button" class="bd-bat" id="bdBat" onclick="vpWall(\'board\')"></button></div>'
-    +'<div class="bd-hero">'+bdMascot('hero')
+    +'<div class="bd-hero"><button type="button" class="bd-hero-ms" onclick="bdMsSheet()" aria-label="Сменить персонажа">'+bdMascot('hero')+'</button>'
+    +'<button type="button" class="bd-mschip" id="bdMsChip" onclick="bdMsSheet()" aria-label="Сменить персонажа"><b>'+esc((BD_MS[BD.ms]||BD_MS.cell).name)+'</b><span>сменить</span><i class="ti ti-chevron-down" aria-hidden="true"></i></button>'
     +'<h1>Что объяснить?</h1><p>Нарисую на доске и объясню вслух.</p></div>'
     +'<div class="bd-sugg">'+BD_SUGG.map(function(s){return '<button type="button" onclick="bdAsk(this.dataset.q)" data-q="'+esc(s[2])+'"><span class="bd-si" style="--c:'+s[1]+'"><i class="ti ti-'+s[0]+'" aria-hidden="true"></i></span><b>'+esc(s[2])+'</b></button>';}).join('')+'</div>'
     +'<div class="bd-comp"><textarea id="bdIn" rows="1" maxlength="400" placeholder="Тема, вопрос или что непонятно…" aria-label="Тема или вопрос" oninput="bdGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();bdAsk();}"></textarea>'
@@ -16312,7 +16347,7 @@ async function bdAsk(text,hist){
   if(!hist&&bdOwnLocked(text)){vpWall('board');return;}
   bdUnlock();bdStop();BD.live=false;
   var url=vBotUrl('/u/board');if(!url){toast2('Доска пока не подключена');return;}
-  BD.q=text;BD.voiceMsg=0;bdWait('Думаю, как объяснить…');
+  BD.q=text;BD.voiceMsg=0;bdWait(bdThinkT(),0);
   var body={token:S.token||vAdminToken(),text:text,mode:BD.mode,voice:BD.ms,qid:BD.ctx.qid,topic_id:BD.ctx.topicId,quote:BD.ctx.quote};
   if(hist)body.hist=hist;
   var j;try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json();}
@@ -16345,18 +16380,25 @@ function bdPollJob(j,url){
           if(!first)first=Date.now();
           if(!BD.q&&p.board.title)BD.q=p.board.title;
           if(p.audio&&p.audio[0]||Date.now()-first>12000||p.status==='ok'){started=true;bdPlay(p,p.status!=='ok');}
-          else bdWaitText('Рисую первую схему…');
-        }else bdWaitText(Date.now()-t0>9000?'Ещё пара секунд — продумываю схему…':'Думаю, как объяснить…');
+          else bdWaitStage(2);
+        }else bdWaitStage(0);
       }else bdLiveUpdate(p);
       if(p.status==='ok'){BD.job=null;if(p.key)BD.key=p.key;if(started)bdLiveDone();return;}
     }
   })();
 }
-function bdWait(t){
+function bdWait(t,stage){
   BD.view='wait';BD.el.className='bd-v-play';
   BD.el.innerHTML='<div class="bd-top">'+bdBackBtn()+'</div>'
-    +'<div class="bd-wait" role="status">'+bdMascot('think')+'<b id="bdWaitT">'+esc(t)+'</b><small>'+esc(BD.q)+'</small></div>';
+    +'<div class="bd-wait" role="status">'+bdMascot('think')+'<b id="bdWaitT">'+esc(t)+'</b><small>'+esc(BD.q)+'</small>'
+    +(stage!=null?'<ol class="bd-wsteps" id="bdWSteps" data-s="'+stage+'">'+bdWSteps(stage)+'</ol>':'')+'</div>';
 }
+// что сейчас делает персонаж: продумывает → рисует схему → озвучивает своим голосом
+function bdWSteps(s){var m=BD_MS[BD.ms]||BD_MS.cell;
+  return ['Продумываю объяснение','Рисую схему','Озвучиваю '+m.hintI].map(function(x,i){
+    return '<li class="'+(i<s?'done':i===s?'on':'')+'"><span aria-hidden="true">'+(i<s?'<i class="ti ti-check"></i>':'')+'</span>'+esc(x)+'</li>';}).join('');}
+function bdWaitStage(s){var e=document.getElementById('bdWSteps');if(e&&e.dataset.s!==String(s)){e.dataset.s=String(s);e.innerHTML=bdWSteps(s);}}
+function bdThinkT(){return (BD_MS[BD.ms]||BD_MS.cell).name+' думает, как объяснить';}
 function bdWaitText(t){var e=document.getElementById('bdWaitT');if(e)e.textContent=t;}
 function bdFail(msg){
   BD.view='wait';BD.el.className='bd-v-play';
@@ -16787,7 +16829,7 @@ async function bdReopen(key){
   bdUnlock();bdWait('Открываю…');
   try{var r=await fetch(vBotUrl('/u/board'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S.token||vAdminToken(),key:key,voice:BD.ms})});var j=await r.json();
     if(j.status==='ok'){BD.q=j.board.title;bdPlay(j);}
-    else if(j.status==='run'){BD.q='';bdWaitText('Озвучиваю голосом персонажа…');bdPollJob(j,vBotUrl('/u/board'));}
+    else if(j.status==='run'){BD.q='';bdWait((BD_MS[BD.ms]||BD_MS.cell).name+' озвучивает объяснение',2);bdPollJob(j,vBotUrl('/u/board'));}
     else bdFail(j.reason||'Не открылось');}catch(e){bdFail('Нет связи');}
 }
 // ---------- рисование: фигуры «от руки» ----------
