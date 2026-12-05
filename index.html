@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><meta name="vita-build" content="20261204201008">
+<head><meta name="vita-build" content="20261205115328">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Vita</title>
@@ -3864,6 +3864,69 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 /* подарок «Галактика»: звёзды фона накрывали кнопку «Забрать» и всё замирало */
 .bg-galaxy::after{pointer-events:none}
 .gPreview>div{position:relative;overflow:hidden}
+</style>
+<style>
+/* ===== Доска v4: круглые кнопки, панель в две строки, персонаж поверх доски ===== */
+#bdRoot.bd-v-board .bd-top{padding:calc(var(--tg-top,env(safe-area-inset-top,0px)) + 10px) 10px 16px;gap:8px;background:linear-gradient(var(--bd-bg) 40%,transparent)}
+#bdRoot .bd-rb{flex:none;position:relative;width:46px;height:46px;border:1px solid rgba(255,255,255,.08);border-radius:50%;background:#1E2338;color:var(--bd-tx);display:grid;place-items:center;font-size:22px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+#bdRoot .bd-rb:active,#bdRoot .bd-pp:active{transform:scale(.95)}
+#bdRoot .bd-rb.off{color:#FF8A9C}
+#bdRoot.bd-v-board .bd-tt{flex:1;max-width:none;margin-right:0;height:46px;border-radius:23px;background:#1E2338;border:1px solid rgba(255,255,255,.08);padding:0 18px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+#bdRoot.bd-v-board .bd-pill{height:46px;border-radius:23px;background:#1E2338;box-shadow:none}
+#bdRoot.bd-v-board .bd-follow{position:absolute;z-index:4;top:calc(var(--tg-top,env(safe-area-inset-top,0px)) + 72px);left:50%;transform:translateX(-50%);height:42px;padding:0 18px;border-radius:21px;background:#F6F3EA;color:#141A26;font-size:15px;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+#bdRoot.bd-v-board .bd-dock{transform:none;width:auto;max-width:620px;margin:0 auto;pointer-events:auto;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:10px;gap:10px;border-radius:30px;background:#111626;border:1px solid rgba(255,255,255,.08);box-shadow:0 -6px 30px rgba(0,0,0,.35)}
+#bdRoot .bd-r1,#bdRoot .bd-r2{display:flex;align-items:center;gap:10px}
+#bdRoot .bd-r2{gap:8px}
+#bdRoot .bd-pp{flex:none;width:50px;height:50px;border:none;border-radius:50%;background:#F6F3EA;color:#121826;display:grid;place-items:center;font-size:24px}
+#bdRoot .bd-r1 .bd-segs{flex:1;min-width:0;display:flex;gap:4px;align-items:center;height:46px}
+#bdRoot .bd-r1 .bd-segs button,#bdRoot .bd-r1 .bd-segs .more{flex:1;min-width:0;height:46px;padding:0;border:none;background:none;display:flex;align-items:center}
+#bdRoot .bd-r1 .bd-segs i{display:block;width:100%;height:5px;border-radius:3px;background:rgba(255,255,255,.14)}
+#bdRoot .bd-r1 .bd-segs .done i{background:#E9EDF3}
+#bdRoot .bd-r1 .bd-segs .on i{background:#E9EDF3;opacity:.7}
+#bdRoot .bd-pn{flex:none;min-width:30px;font-size:14px;font-weight:800;color:var(--bd-tx2);text-align:right}
+#bdRoot .bd-ask{flex:1;min-width:0;height:46px;border-radius:23px;border:1px solid rgba(255,255,255,.08);background:#1E2338;color:#fff;font:700 16px 'Nunito',sans-serif;padding:0 16px}
+#bdRoot .bd-ask::placeholder{color:#7D84A6}
+#bdRoot .bd-lenb .ti{color:#FFB547;margin-top:-6px}
+#bdRoot .bd-lenb .dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:3px}
+#bdRoot .bd-lenb .dots i{width:6px;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}
+#bdRoot .bd-lenb .dots i.on{background:#FFB547}
+#bdRoot.bd-v-board .bd-lenpop{left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+#bdRoot.bd-v-board>.bd-cap{position:absolute;left:16px;right:16px;z-index:3;bottom:calc(136px + env(safe-area-inset-bottom,0px));min-height:0;padding:0;border:none;background:none;border-radius:0;
+  text-align:center;font-size:16px;line-height:1.38;font-weight:800;text-shadow:0 1px 10px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9);pointer-events:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#bdRoot .bd-ms{position:absolute;left:0;top:0;z-index:2;width:64px;height:64px;pointer-events:none;will-change:transform;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+#bdRoot .bd-ms svg,#bdRoot .bd-mascot svg,#bdRoot .bd-pv svg{display:block;width:100%;height:100%;overflow:visible}
+#bdRoot .bod{transform-box:fill-box;transform-origin:50% 100%;animation:bdBreathe 3s ease-in-out infinite}
+#bdRoot .bd-ms.think .bod,#bdRoot .bd-mascot.think .bod{animation:bdMsThink .9s ease-in-out infinite}
+#bdRoot .eyes{transform-box:fill-box;transform-origin:center;animation:bdBlink2 5.2s infinite}
+#bdRoot .mouth .open{opacity:0}
+#bdRoot .bd-ms.talk .mouth .smile{opacity:0}
+#bdRoot .bd-ms.talk .mouth .open{opacity:1;transform-box:fill-box;transform-origin:center;animation:bdTalk2 .2s ease-in-out infinite alternate}
+#bdRoot .bd-mascot.sad .smile{transform:scaleY(-1);transform-box:fill-box;transform-origin:center}
+@keyframes bdBreathe{50%{transform:scale(1.03,.97)}}
+@keyframes bdMsThink{50%{transform:rotate(-5deg) translateY(-2px)}}
+@keyframes bdBlink2{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
+@keyframes bdTalk2{from{transform:scaleY(.35)}to{transform:scaleY(1.15)}}
+#bdRoot .bd-tip{position:absolute;left:-6px;top:-6px;z-index:2;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 16px 4px rgba(255,255,255,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+#bdRoot .bd-tip.on{opacity:1}
+#bdRoot .bd-mascot{display:block;flex:none;width:auto;height:auto}
+#bdRoot .bd-mascot.hero{width:clamp(96px,17vh,150px);aspect-ratio:1;animation:bdFloat 4s ease-in-out infinite;filter:drop-shadow(0 18px 30px rgba(45,208,143,.22))}
+#bdRoot .bd-wait .bd-mascot{width:110px;height:110px}
+#bdRoot .bd-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#bdRoot .bd-pk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border-radius:20px;border:2px solid transparent;background:var(--bd-card)}
+#bdRoot .bd-pk[aria-pressed=true]{border-color:#2DD08F;background:#18303A}
+#bdRoot .bd-pv{width:62px;height:62px;margin-bottom:4px}
+#bdRoot .bd-pk b{font-size:16px;font-weight:800}
+#bdRoot .bd-pk small{font-size:12.5px;font-weight:700;color:var(--bd-tx2)}
+#bdRoot .bd-sh-sub{display:block;font-size:16px;font-weight:800;margin-top:6px}
+#bdRoot .bd-seg{display:flex;gap:8px}
+#bdRoot .bd-seg button{flex:1;height:44px;border-radius:14px;border:2px solid transparent;background:var(--bd-card);font-weight:800}
+#bdRoot .bd-seg button[aria-pressed=true]{border-color:#2DD08F}
+#bdRoot .bd-st-act{align-items:center}#bdRoot .bd-st-act>i{font-size:20px;color:#7FB2FF}
+#bdRoot .bd-go{width:100%;height:52px;border:none;border-radius:26px;background:#2DD08F;color:#08261A;font-size:17px;font-weight:900;margin-top:4px}
+#bdRoot .bd-cardr{filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+#bdRoot .bd-opt{cursor:pointer}#bdRoot .bd-opt:focus{outline:none}#bdRoot .bd-opt:focus-visible rect{stroke:#2DD08F;stroke-width:3}
+#bdRoot .bd-optt{font:600 16px 'Nunito',sans-serif}
+@media (prefers-reduced-motion:reduce){#bdRoot .bod,#bdRoot .eyes,#bdRoot .mouth *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -16041,7 +16104,7 @@ function mtDone(p,keep){
 
 // ===== ДОСКА: «нарисую и объясню вслух». Сценарий пишет ИИ (бот /u/board), рисует и озвучивает — это место =====
 // Фигуры раскладываются здесь (ИИ не задаёт координаты): доска растёт сверху вниз, камера следует за рисунком.
-var BD={el:null,view:'start',mode:'short',board:null,audio:[],step:-1,playing:false,muted:false,follow:true,job:null,left:null,live:false,waitNext:null,seen:[],strokes:[],pen:null,raf:0,
+var BD={T:0,A:0,tq:[],flows:[],ms:'cell',cur:null,el:null,view:'start',mode:'short',board:null,audio:[],step:-1,playing:false,muted:false,follow:true,job:null,left:null,live:false,waitNext:null,seen:[],strokes:[],pen:null,raf:0,
   items:[],H:0,cam:{y:0,s:1},timers:[],tok:0,au:null,ctx:{},hist:[],q:''};
 var BD_W=400,BD_COL={white:'#F4F1E8',pink:'#FF7A93',yellow:'#FFD45E',blue:'#79BEFF',green:'#7EE0A1',orange:'#FFA04D'};
 var BD_SUGG=[['virus','#FF5C7A','Что такое некроз?'],['heart','#FF7AA8','Как работает сердечный цикл?'],
@@ -16052,22 +16115,59 @@ function bdFonts(){
   l.href='https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@700;800;900&display=swap';
   document.head.appendChild(l);
 }
-// персонаж доски — «Вита», капсула-таблетка с мелом. Кончик мела в точке (0,0): так её удобно водить по рисунку
-function bdMascotInner(){
-  return '<g class="bd-mb"><path d="M7 -11 L0 0" stroke="#F4F1E8" stroke-width="5.5" stroke-linecap="round"/>'
-    +'<path d="M9 -14 Q15 -21 21 -25" fill="none" stroke="#0D1020" stroke-width="7" stroke-linecap="round"/><path d="M9 -14 Q15 -21 21 -25" fill="none" stroke="#FFD0D9" stroke-width="3.6" stroke-linecap="round"/>'
-    +'<g transform="rotate(-20 30 -41)"><rect x="13" y="-66" width="34" height="50" rx="17" fill="#F4F1E8"/>'
-    +'<path d="M13 -41 L13 -49 A17 17 0 0 1 47 -49 L47 -41 Z" fill="#FF5C7A"/><ellipse cx="22" cy="-56" rx="3.2" ry="5" fill="#FFB3C1" transform="rotate(20 22 -56)"/>'
-    +'<path d="M13 -41 H47" stroke="#0D1020" stroke-width="2"/><rect x="13" y="-66" width="34" height="50" rx="17" fill="none" stroke="#0D1020" stroke-width="3"/>'
-    +'<g class="bd-eyes"><circle cx="24" cy="-32" r="3.3" fill="#14182B"/><circle cx="36" cy="-32" r="3.3" fill="#14182B"/><circle cx="25" cy="-33.2" r="1.1" fill="#fff"/><circle cx="37" cy="-33.2" r="1.1" fill="#fff"/></g>'
-    +'<circle cx="20" cy="-26" r="2.6" fill="#FF9FB0" opacity=".7"/><circle cx="40" cy="-26" r="2.6" fill="#FF9FB0" opacity=".7"/>'
-    +'<path class="bd-mouth" d="M26.5 -25.5 Q30 -21.5 33.5 -25.5" fill="none" stroke="#14182B" stroke-width="2.2" stroke-linecap="round"/></g></g>';
+// персонажи доски: Клетка, Сова, Капля. У каждого свой голос (Google и похожий Яндекс — в боте). Выбор запоминается
+var BD_MSN=0,BD_MS={
+ cell:{name:'Клетка',hint:'тёплый голос',ph:{pitch:1.12,rate:1.02,sex:'f'},svg:function(u){return `<g class="bod">
+  <path d="M40 12C58 11 71 26 70 45C69 63 56 73 40 72C22 72 10 61 10 44C10 26 23 13 40 12Z" fill="#2DD08F" stroke="#0E5C3F" stroke-width="2.6"/>
+  <ellipse cx="31" cy="27" rx="13" ry="7.5" fill="#8BEDC6" opacity=".55"/><circle cx="57" cy="28" r="6.2" fill="#1A9A67"/><circle cx="55.4" cy="26.4" r="1.9" fill="#A6F2D4"/>
+  <circle cx="20" cy="40" r="1.8" fill="#1A9A67" opacity=".7"/><circle cx="62" cy="47" r="1.6" fill="#1A9A67" opacity=".7"/>
+  <circle cx="22" cy="55" r="3.2" fill="#FF8FA3" opacity=".5"/><circle cx="58" cy="55" r="3.2" fill="#FF8FA3" opacity=".5"/>
+  <g class="eyes"><ellipse cx="31" cy="45" rx="7.6" ry="8.6" fill="#fff"/><ellipse cx="49" cy="45" rx="7.6" ry="8.6" fill="#fff"/>
+  <g class="pp"><circle cx="31" cy="46" r="4.1" fill="#0B1B2B"/><circle cx="49" cy="46" r="4.1" fill="#0B1B2B"/><circle cx="32.5" cy="44.3" r="1.4" fill="#fff"/><circle cx="50.5" cy="44.3" r="1.4" fill="#fff"/></g></g>
+  <g class="mouth"><path class="smile" d="M35 59.5Q40 63.5 45 59.5" stroke="#0E5C3F" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse class="open" cx="40" cy="61" rx="3.6" ry="3.1" fill="#0E5C3F"/></g></g>`;}},
+ owl:{name:'Сова',hint:'низкий голос',ph:{pitch:.72,rate:.92,sex:'m'},svg:function(u){return `<g class="bod">
+  <path d="M19 25L23 9L32 19ZM61 25L57 9L48 19Z" fill="#7650D6" stroke="#3E2590" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M40 15C60 15 68 31 68 48C68 64 56 74 40 74C24 74 12 64 12 48C12 31 20 15 40 15Z" fill="#A784FF" stroke="#3E2590" stroke-width="2.6"/>
+  <path d="M15 45C9 55 12 66 23 69C20 60 21 52 15 45ZM65 45C71 55 68 66 57 69C60 60 59 52 65 45Z" fill="#7650D6"/>
+  <ellipse cx="40" cy="60" rx="14" ry="11" fill="#EFE8FF"/><path d="M34 57l2 2 2-2M42 57l2 2 2-2M38 63l2 2 2-2" stroke="#B9A6F5" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <g class="eyes"><circle cx="29.5" cy="37" r="10.5" fill="#EFE8FF" stroke="#3E2590" stroke-width="2"/><circle cx="50.5" cy="37" r="10.5" fill="#EFE8FF" stroke="#3E2590" stroke-width="2"/>
+  <circle cx="29.5" cy="37" r="7.2" fill="#fff"/><circle cx="50.5" cy="37" r="7.2" fill="#fff"/>
+  <g class="pp"><circle cx="29.5" cy="37.5" r="4.4" fill="#1B1240"/><circle cx="50.5" cy="37.5" r="4.4" fill="#1B1240"/><circle cx="31" cy="35.8" r="1.4" fill="#fff"/><circle cx="52" cy="35.8" r="1.4" fill="#fff"/></g></g>
+  <g class="mouth"><path class="smile" d="M36.5 47.5H43.5L40 52.5Z" fill="#FFBE3D" stroke="#B57A00" stroke-width="1.4" stroke-linejoin="round"/><path class="open" d="M36 47H44L40 55Z" fill="#FFBE3D" stroke="#B57A00" stroke-width="1.4" stroke-linejoin="round"/></g>
+  <ellipse cx="34" cy="74" rx="4" ry="2.4" fill="#FFBE3D"/><ellipse cx="46" cy="74" rx="4" ry="2.4" fill="#FFBE3D"/></g>`;}},
+ drop:{name:'Капля',hint:'звонкий голос',ph:{pitch:1.38,rate:1.08,sex:'f'},svg:function(u){return `<defs><linearGradient id="bdDg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF97AE"/><stop offset="1" stop-color="#E8456E"/></linearGradient></defs><g class="bod">
+  <path d="M40 8C47 23 66 36 66 53C66 66 55 75 40 75C25 75 14 66 14 53C14 36 33 23 40 8Z" fill="url(#bdDg${u})" stroke="#A82852" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M25 46C25 38 30 31 35 27" stroke="#FFD6DF" stroke-width="4" stroke-linecap="round" fill="none" opacity=".85"/>
+  <circle cx="23" cy="62" r="3.2" fill="#FFC2CF" opacity=".6"/><circle cx="57" cy="62" r="3.2" fill="#FFC2CF" opacity=".6"/>
+  <g class="eyes"><ellipse cx="32" cy="53" rx="7" ry="8" fill="#fff"/><ellipse cx="48" cy="53" rx="7" ry="8" fill="#fff"/>
+  <g class="pp"><circle cx="32" cy="54" r="3.9" fill="#2A0A16"/><circle cx="48" cy="54" r="3.9" fill="#2A0A16"/><circle cx="33.4" cy="52.4" r="1.3" fill="#fff"/><circle cx="49.4" cy="52.4" r="1.3" fill="#fff"/></g></g>
+  <g class="mouth"><path class="smile" d="M36 66Q40 69.5 44 66" stroke="#7A1636" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse class="open" cx="40" cy="67" rx="3.3" ry="2.9" fill="#7A1636"/></g></g>`;}}};
+function bdMsKey(){var k=null;try{k=localStorage.getItem('vitaBdMs');}catch(e){}return BD_MS[k]?k:null;}
+function bdMsSvg(k,u){k=BD_MS[k]?k:'cell';return '<svg viewBox="0 0 80 80" aria-hidden="true">'+BD_MS[k].svg(u||('n'+(++BD_MSN)))+'</svg>';}
+function bdMascot(cls){return '<span class="bd-mascot '+(cls||'')+'">'+bdMsSvg(BD.ms)+'</span>';}
+function bdMsPick(){return '<div class="bd-pick">'+Object.keys(BD_MS).map(function(k){
+  return '<button type="button" class="bd-pk" data-k="'+k+'" aria-pressed="'+(k===BD.ms)+'" onclick="bdMsSet(\''+k+'\',true)"><span class="bd-pv">'+bdMsSvg(k)+'</span><b>'+BD_MS[k].name+'</b><small>'+BD_MS[k].hint+'</small></button>';}).join('')+'</div>';}
+function bdMsSet(k,hello){if(!BD_MS[k])return;BD.ms=k;try{localStorage.setItem('vitaBdMs',k);}catch(e){}
+  document.querySelectorAll('#bdRoot .bd-pk').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.k===k));});
+  var m=document.getElementById('bdMs');if(m)m.innerHTML=bdMsSvg(k,'p');
+  document.querySelectorAll('#bdRoot .bd-mascot').forEach(function(e){e.innerHTML=bdMsSvg(k);});
+  if(hello)bdMsHello(k);}
+// послушать голос персонажа: короткое приветствие его голосом из бота (тем же, что озвучивает доску)
+async function bdMsHello(k){
+  if(BD.view==='play'&&BD.playing)return;
+  var url=vBotUrl('/u/board_voice');if(!url)return;
+  try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S.token||vAdminToken(),voice:k})});var j=await r.json();
+    if(j&&j.url&&BD.ms===k){var a=BD.hello||(BD.hello=new Audio());a.src=j.url;var pl=a.play();if(pl&&pl.catch)pl.catch(function(){});}}catch(e){}
 }
-function bdMascot(cls){return '<svg class="bd-mascot '+(cls||'')+'" viewBox="-10 -78 66 86" aria-hidden="true">'+bdMascotInner()+'</svg>';}
+function bdMsFirst(){
+  if(document.querySelector('#bdRoot .bd-first'))return;
+  BD.el.insertAdjacentHTML('beforeend','<div class="bd-sheet bd-first" role="dialog" aria-label="Выберите персонажа"><div class="bd-sh-h"><b>Выберите персонажа</b></div>'
+    +bdMsPick()+'<button type="button" class="bd-go" onclick="bdMsSet(BD.ms);this.closest(\'.bd-sheet\').remove()">Готово</button></div>');
+}
 function bdBackBtn(){return '<button type="button" class="bd-pill bd-back" onclick="bdBack()" aria-label="Назад"><i class="ti ti-chevron-left" aria-hidden="true"></i><span>Назад</span></button>';}
 function bdOpen(o){
   if(!S.user&&!S.isAdm){showLoginWall();return;}
-  o=o||{};bdFonts();
+  o=o||{};bdFonts();BD.ms=bdMsKey()||'cell';
   if(!BD.el){BD.el=document.createElement('div');BD.el.id='bdRoot';BD.el.setAttribute('role','dialog');BD.el.setAttribute('aria-label','Доска');document.body.appendChild(BD.el);}
   BD.ctx={qid:o.qid||'',topicId:o.topicId||'',quote:o.quote||''};
   document.body.classList.add('bd-open');
@@ -16097,6 +16197,7 @@ function bdStart(){
     +'<button type="button" class="bd-len" id="bdMode" onclick="bdLenMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Как подробно объяснить">'+bdModeHtml()+'</button><span class="bd-sp"></span>'
     +'<button type="button" class="bd-send" onclick="bdAsk()" aria-label="Объяснить"><i class="ti ti-arrow-up" aria-hidden="true"></i></button></div></div></div>';
   BD.el.innerHTML=h;BD.el.className='bd-v-start';bdBattery();
+  if(!bdMsKey())bdMsFirst();
 }
 // длина объяснения: Кратко — всем, Средне и Подробно — с Vita+ (когда подписка включена)
 var BD_LEN={short:['Кратко','ti-bolt','#FFB547','rgba(255,181,71,.16)','7 шагов · ~1,5 мин'],
@@ -16108,6 +16209,8 @@ function bdModeHtml(){
   var L=BD_LEN[BD.mode]||BD_LEN.short;
   return '<i class="ti '+L[1]+'" style="color:'+L[2]+'" aria-hidden="true"></i>'+L[0]+'<i class="ti ti-chevron-up bd-len-ch" aria-hidden="true"></i>';
 }
+function bdLenIcon(){var k=Object.keys(BD_LEN).indexOf(BD.mode);if(k<0)k=0;
+  return '<i class="ti ti-bolt" aria-hidden="true"></i><span class="dots" aria-hidden="true">'+[0,1,2].map(function(n){return '<i class="'+(n<=k?'on':'')+'"></i>';}).join('')+'</span>';}
 function bdLenMenu(){
   var old=document.getElementById('bdLenPop');if(old){bdLenClose();return;}
   var lock=bdLongLocked(),b=document.getElementById('bdMode');
@@ -16124,7 +16227,7 @@ function bdLenClose(){var m=document.getElementById('bdLenPop');if(m)m.remove();
   var b=document.getElementById('bdMode');if(b){b.setAttribute('aria-expanded','false');b.classList.remove('open');}}
 function bdMode(m){
   if(m!=='short'&&bdLongLocked()){bdLenClose();toast2((BD_LEN[m]||BD_LEN.long)[0]+' — с Vita+. Кратко — бесплатно');return;}
-  BD.mode=m;bdLenClose();var b=document.getElementById('bdMode');if(b)b.innerHTML=bdModeHtml();}
+  BD.mode=m;bdLenClose();var b=document.getElementById('bdMode');if(b)b.innerHTML=b.classList.contains('bd-lenb')?bdLenIcon():bdModeHtml();}
 // фон доски: сетка, чистый, школьная доска — выбор запоминается
 var BD_BG=[['grid','Сетка'],['clean','Чистый'],['chalk','Доска']];
 function bdBgGet(){var v='grid';try{v=localStorage.getItem('vitaBdBg')||'grid';}catch(e){}return BD_BG.some(function(b){return b[0]===v;})?v:'grid';}
@@ -16210,19 +16313,23 @@ async function bdAsk(text,hist){
   bdUnlock();bdStop();BD.live=false;
   var url=vBotUrl('/u/board');if(!url){toast2('Доска пока не подключена');return;}
   BD.q=text;BD.voiceMsg=0;bdWait('Думаю, как объяснить…');
-  var body={token:S.token||vAdminToken(),text:text,mode:BD.mode,qid:BD.ctx.qid,topic_id:BD.ctx.topicId,quote:BD.ctx.quote};
+  var body={token:S.token||vAdminToken(),text:text,mode:BD.mode,voice:BD.ms,qid:BD.ctx.qid,topic_id:BD.ctx.topicId,quote:BD.ctx.quote};
   if(hist)body.hist=hist;
   var j;try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json();}
-  catch(e){j={status:'error',reason:'Нет связи. Проверь интернет'};}
+  catch(e){j={status:'error',reason:'Нет связи. Проверьте интернет'};}
   if(j.left!=null&&VP){VP.board_used=VP.board_limit-j.left;}
   if(j.status==='limit'){bdLimit(j);return;}
   if(j.status==='plus_only'){BD.mode='short';toast2('Подробно — с Vita+. Объясняю кратко');bdAsk(text,hist);return;}
   if(j.status==='ok'){bdPlay(j);return;}
   if(j.status==='forbidden'){ // вход истёк — тихо входим заново через Telegram и повторяем
     if(!BD.relog){BD.relog=1;var okr=await vxRelog();BD.relog=0;if(okr){bdAsk(text,hist);return;}}
-    bdFail('Вход устарел. Закрой Vita и открой заново из бота');return;}
+    bdFail('Вход устарел. Закройте Vita и откройте заново из бота');return;}
   if(j.status!=='run'){bdFail(j.reason||'Не получилось');return;}
-  // шаги приходят по одному: начинаем рисовать, как только готов первый (и его голос — или через 5 секунд без него)
+  bdPollJob(j,url);
+}
+// шаги приходят по одному: начинаем рисовать, как только готов первый (и его голос — или через 12 секунд без него).
+// Так же — когда готовое объяснение заново озвучивается голосом другого персонажа.
+function bdPollJob(j,url){
   BD.job=j.job;var t0=Date.now(),started=false,first=0,job=j.job;
   (async function poll(){
     while(BD.job===job){
@@ -16231,11 +16338,12 @@ async function bdAsk(text,hist){
       var p;try{var r2=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S.token||vAdminToken(),job:job})});p=await r2.json();}catch(e){continue;}
       if(BD.job!==job)return;
       if(p.status==='error'){BD.job=null;BD.live=false;if(!started||!BD.board||BD.board.steps.length<2)bdFail(p.reason||'Не получилось');else bdLiveDone();return;}
-      if(p.voice==='off'&&!BD.voiceMsg){BD.voiceMsg=1;toast2('Голос сейчас недоступен — читай субтитры внизу');}
+      if(p.voice==='off'&&!BD.voiceMsg){BD.voiceMsg=1;toast2('Голос сейчас недоступен — читайте субтитры внизу');}
       var steps=p.board&&p.board.steps||[];
       if(!started){
         if(steps.length){
           if(!first)first=Date.now();
+          if(!BD.q&&p.board.title)BD.q=p.board.title;
           if(p.audio&&p.audio[0]||Date.now()-first>12000||p.status==='ok'){started=true;bdPlay(p,p.status!=='ok');}
           else bdWaitText('Рисую первую схему…');
         }else bdWaitText(Date.now()-t0>9000?'Ещё пара секунд — продумываю схему…':'Думаю, как объяснить…');
@@ -16263,7 +16371,7 @@ function bdLimit(j){
   BD.el.innerHTML='<div class="bd-top">'+bdBackBtn()+'</div>'
     +'<div class="bd-wait">'+bdMascot('sad')+'<b>'+(wk?'Доска на этой неделе всё':'Доска на сегодня всё')+'</b>'
     +'<small>'+(wk?'Бесплатно — '+n+' '+vplural(n,'объяснение','объяснения','объяснений')+' в неделю. Новое — через '+vxUntil(j.reset)+', в понедельник. '
-      :'Сегодня ты посмотрел '+n+' из '+n+'. Завтра будут новые. ')+'Уже готовые объяснения и твоя история открываются бесплатно.</small>'
+      :'Сегодня Вы посмотрели '+n+' из '+n+'. Завтра будут новые. ')+'Готовые объяснения и Ваша история открываются бесплатно.</small>'
     +'<button type="button" class="bd-big" onclick="bdHistory()">Мои объяснения</button>'
     +(more?'<button type="button" class="bd-big gold" onclick="vpWall(\'board\')">Vita+ — до '+j.plus_limit+' в день</button>':'')+'</div>';
 }
@@ -16274,38 +16382,39 @@ function bdPlay(j,live){
   BD.turns=[{q:BD.q||j.board.title,from:0}];
   BD.step=-1;BD.view='play';BD.follow=true;BD.ov=false;BD.live=!!live;BD.waitNext=null;BD.seen=BD.board.steps.map(function(){return Date.now();});
   BD.el.className='bd-v-play bd-v-board';
-  BD.el.innerHTML='<div class="bd-board" id="bdBoard"><svg id="bdSvg" xmlns="http://www.w3.org/2000/svg"><g id="bdWorld"><g id="bdCam"></g><g id="bdPen" class="bd-pen">'+bdMascotInner()+'</g></g></svg></div>'
+  BD.el.innerHTML='<div class="bd-board" id="bdBoard"><svg id="bdSvg" xmlns="http://www.w3.org/2000/svg"><g id="bdWorld"><g id="bdCam"></g><g id="bdFlow"></g></g></svg></div>'
+    +'<div class="bd-tip" id="bdTip"></div><div class="bd-ms" id="bdMs">'+bdMsSvg(BD.ms,'p')+'</div>'
     +'<div class="bd-top">'+bdBackBtn()
+    +'<button type="button" class="bd-rb" onclick="bdSteps()" aria-label="Шаги и текст"><i class="ti ti-layout-sidebar" aria-hidden="true"></i></button>'
     +'<div class="bd-tt"><b id="bdTitle">'+esc(BD.board.title)+'</b><small id="bdStepN">Шаг 1</small></div>'
-    +'<button type="button" class="bd-sq" id="bdBgB" onclick="bdBgMenu()" aria-label="Фон доски"><i class="ti ti-layout-grid" aria-hidden="true"></i></button>'
-    +'<button type="button" class="bd-sq" id="bdAll" onclick="bdOverview()" aria-label="Вся доска" aria-pressed="false"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button></div>'
-    +'<div class="bd-dock" id="bdDock"><button type="button" class="bd-follow" id="bdFollow" onclick="bdFollowOn()" style="display:none"><i class="ti ti-focus-2" aria-hidden="true"></i>Вернуться к рисунку</button>'
+    +'<button type="button" class="bd-rb" id="bdAll" onclick="bdOverview()" aria-label="Вся доска" aria-pressed="false"><i class="ti ti-layout-grid" aria-hidden="true"></i></button>'
+    +'<button type="button" class="bd-rb" onclick="bdMoreSheet()" aria-label="Ещё"><i class="ti ti-dots" aria-hidden="true"></i></button></div>'
+    +'<button type="button" class="bd-follow" id="bdFollow" onclick="bdFollowOn()" style="display:none"><i class="ti ti-focus-2" aria-hidden="true"></i>Следить</button>'
     +'<div class="bd-cap" id="bdCap" aria-live="polite"></div>'
-    +'<div class="bd-bar2"><button type="button" class="bd-c bd-play" id="bdPP" onclick="bdToggle()" aria-label="Пауза"><i class="ti ti-player-pause-filled" aria-hidden="true"></i></button>'
-    +'<div class="bd-segs" id="bdSegs" role="group" aria-label="Шаги"></div>'
-    +'<button type="button" class="bd-c" id="bdMute" onclick="bdMute()" aria-label="Выключить звук"><i class="ti ti-volume" aria-hidden="true"></i></button>'
-    +'<button type="button" class="bd-c" id="bdTrB" onclick="bdTr()" aria-label="Расшифровка" aria-expanded="false"><i class="ti ti-align-left" aria-hidden="true"></i></button>'
-    +'<button type="button" class="bd-c" id="bdAskB" onclick="bdMoreToggle()" aria-label="Спросить ещё" aria-expanded="false"><i class="ti ti-message-question" aria-hidden="true"></i></button></div>'
-    +'<div class="bd-more" id="bdMoreRow" style="display:none"><input id="bdMore" maxlength="300" placeholder="Что непонятно? Спроси дальше…" aria-label="Спросить ещё" onkeydown="if(event.key===\'Enter\')bdFollowUp()">'
-    +'<button type="button" class="bd-send sm" onclick="bdFollowUp()" aria-label="Спросить"><i class="ti ti-send-2" aria-hidden="true"></i></button></div></div>';
+    +'<div class="bd-dock" id="bdDock"><div class="bd-r1"><button type="button" class="bd-pp" id="bdPP" onclick="bdToggle()" aria-label="Пауза"><i class="ti ti-player-pause-filled" aria-hidden="true"></i></button>'
+    +'<div class="bd-segs" id="bdSegs" role="group" aria-label="Шаги"></div><b class="bd-pn" id="bdPn"></b>'
+    +'<button type="button" class="bd-rb" id="bdMute" onclick="bdMute()" aria-label="Выключить звук"><i class="ti ti-volume" aria-hidden="true"></i></button></div>'
+    +'<div class="bd-r2"><button type="button" class="bd-rb bd-lenb" id="bdMode" onclick="bdLenMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Как подробно объяснить">'+bdLenIcon()+'</button>'
+    +'<input id="bdMore" class="bd-ask" maxlength="300" placeholder="Спросите ещё…" aria-label="Спросить ещё" enterkeyhint="send" onkeydown="if(event.key===\'Enter\')bdFollowUp()">'
+    +'<button type="button" class="bd-rb bd-sendb" onclick="bdFollowUp()" aria-label="Спросить"><i class="ti ti-arrow-up" aria-hidden="true"></i></button></div></div>';
   bdMuteUi();bdBgApply();bdPointers(document.getElementById('bdBoard'));
-  BD.pen={x:60,y:60,tx:60,ty:60,f:1};BD.strokes=[];BD.cam={x:0,y:0,s:1};BD.camT=null;BD.gem=false;BD.vw=null;
+  BD.pen={x:60,y:60,at:-1e9};BD.mpos=null;BD.cur=null;BD.flows=[];BD.T=0;BD.A=0;BD.tq=[];BD.strokes=[];BD.cam={x:0,y:0,s:1};BD.camT=null;BD.gem=false;BD.vw=null;
   bdLayout();bdSegsUi();bdPenLoop();bdGo(0);
 }
 function bdMoreToggle(){BD.vw=null;var r=document.getElementById('bdMoreRow'),b=document.getElementById('bdAskB');if(!r)return;var on=r.style.display==='none';r.style.display=on?'flex':'none';b.setAttribute('aria-expanded',on);b.classList.toggle('on',on);if(on)document.getElementById('bdMore').focus();}
 // доску можно двигать пальцем и приближать двумя пальцами
 function bdPointers(bd){
   var P={},drag=null,pin=null,rel=function(e){var r=bd.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
-  bd.addEventListener('pointerdown',function(e){P[e.pointerId]=rel(e);var ks=Object.keys(P);
+  bd.addEventListener('pointerdown',function(e){if(e.target&&e.target.closest&&e.target.closest('.bd-opt'))return;P[e.pointerId]=rel(e);var ks=Object.keys(P);
     if(ks.length===1)drag={x:P[ks[0]].x,y:P[ks[0]].y,cx:BD.cam.x,cy:BD.cam.y,moved:false};
     if(ks.length===2){var a=P[ks[0]],b=P[ks[1]];pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:BD.cam.s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:BD.cam.x,cy:BD.cam.y};drag=null;}
     try{bd.setPointerCapture(e.pointerId);}catch(x){}});
   bd.addEventListener('pointermove',function(e){if(!P[e.pointerId])return;P[e.pointerId]=rel(e);var ks=Object.keys(P);
     if(pin&&ks.length>=2){var a=P[ks[0]],b=P[ks[1]],d=Math.hypot(a.x-b.x,a.y-b.y),s=Math.max(.15,Math.min(3,pin.s*d/pin.d)),
         wx=(pin.mx-pin.cx)/pin.s,wy=(pin.my-pin.cy)/pin.s,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-      bdManual();bdCamSet(mx-wx*s,my-wy*s,s,false);return;}
-    if(drag){var p=P[e.pointerId],dx=p.x-drag.x,dy=p.y-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<10)return;drag.moved=true;bdManual();bdCamSet(drag.cx+dx,drag.cy+dy,BD.cam.s,false);}});
-  var up=function(e){delete P[e.pointerId];if(Object.keys(P).length<2)pin=null;if(!Object.keys(P).length)drag=null;};
+      bdManual();BD.drag=true;bdCamSet(mx-wx*s,my-wy*s,s,false);return;}
+    if(drag){var p=P[e.pointerId],dx=p.x-drag.x,dy=p.y-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<10)return;drag.moved=true;bdManual();BD.drag=true;bdCamSet(drag.cx+dx,drag.cy+dy,BD.cam.s,false);}});
+  var up=function(e){delete P[e.pointerId];if(Object.keys(P).length<2)pin=null;if(!Object.keys(P).length){drag=null;BD.drag=false;}};
   bd.addEventListener('pointerup',up);bd.addEventListener('pointercancel',up);
   bd.addEventListener('wheel',function(e){e.preventDefault();bdManual();
     if(e.ctrlKey){var r=rel(e),s=Math.max(.15,Math.min(3,BD.cam.s*(1-e.deltaY*0.01))),wx=(r.x-BD.cam.x)/BD.cam.s,wy=(r.y-BD.cam.y)/BD.cam.s;bdCamSet(r.x-wx*s,r.y-wy*s,s,false);}
@@ -16332,6 +16441,7 @@ function bdSegsUi(){
   var i=Math.max(BD.step,0);
   s.innerHTML=BD.board.steps.map(function(_,k){return '<button type="button" class="'+(k<i?'done':k===i?'on':'')+'" onclick="bdGo('+k+')" aria-label="Шаг '+(k+1)+'"><i></i></button>';}).join('')+(BD.live?'<span class="more"><i></i></span>':'');
   var t=document.getElementById('bdStepN');if(t)t.textContent=BD.live?'Шаг '+(i+1)+' · рисую дальше':'Шаг '+(i+1)+' из '+n;
+  var pn=document.getElementById('bdPn');if(pn)pn.textContent=(i+1)+'/'+n;
   bdTrUi(true);
 }
 function bdManual(){if(BD.view!=='play'||!BD.follow&&!BD.ov)return;BD.follow=false;BD.camF=null;BD.ov=false;bdOvUi();var f=document.getElementById('bdFollow');if(f)f.style.display='';}
@@ -16390,49 +16500,76 @@ function bdLink(cam,i,dur){
   else{var mx=(x1+x2)/2;d='M'+x1+' '+y1+' C'+x1+' '+(y1+70)+' '+mx+' '+(Math.min(y1,y2)-30)+' '+(b.x>a.x?b.x+18:b.x+BD_W-18)+' '+(y2+30);}
   var e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',d);e.setAttribute('fill','none');e.setAttribute('stroke','rgba(255,255,255,.28)');
   e.setAttribute('stroke-width','2.4');e.setAttribute('stroke-linecap','round');cam.appendChild(e);
-  if(dur){var L=0;try{L=e.getTotalLength();}catch(x){}if(L){e.style.strokeDasharray=L;e.style.strokeDashoffset=L;BD.strokes.push({e:e,L:L,t0:performance.now(),dur:dur,ox:0});}}
+  if(dur){var L=0;try{L=e.getTotalLength();}catch(x){}if(L){e.style.strokeDasharray=L;e.style.strokeDashoffset=L;BD.strokes.push({e:e,L:L,t0:BD.T,dur:dur,ox:0});}}
 }
 // ---------- персонаж-«ручка»: идёт за мелом, плавно ----------
 function bdEase(p){return p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;}
 function bdPenLoop(){
-  if(BD.raf)return;
+  if(BD.raf)return;var last=performance.now();
   var tick=function(now){
     if(!BD.el||BD.view!=='play'){BD.raf=0;return;}
-    var pen=BD.pen,live=null;
+    var dt=Math.min(50,Math.max(0,now-last));last=now;
+    // часы доски идут только во время урока: на паузе стоят мел, таймеры шагов и голос
+    if(BD.playing)BD.T+=dt;if(!BD.paused)BD.A+=dt;
+    if(BD.tq.length){var due=BD.tq.filter(function(t){return t.at<=BD.T;});
+      if(due.length){BD.tq=BD.tq.filter(function(t){return t.at>BD.T;});due.forEach(function(t){try{t.fn();}catch(e){console.error(e);}});}}
+    var T=BD.T,pen=BD.pen,live=null;
     BD.strokes=BD.strokes.filter(function(s){
-      if(now<s.t0)return true;
-      var p=Math.min(1,(now-s.t0)/s.dur),e=bdEase(p);
+      if(T<s.t0)return true;
+      var p=Math.min(1,(T-s.t0)/s.dur),e=bdEase(p);
       s.e.style.strokeDashoffset=(s.L*(1-e)).toFixed(1);
       if(p<1){live=s;return true;}
       s.e.style.strokeDashoffset='0';s.e.style.strokeDasharray='none';return false;
     });
-    if(live){try{var pt=live.e.getPointAtLength(live.L*bdEase(Math.min(1,(now-live.t0)/live.dur)));pen.tx=pt.x+(live.ox||0);pen.ty=pt.y;}catch(e){}}
-    // Вита идёт за мелом плавно и не быстрее ~11 px за кадр — не «телепортируется» через всю доску
-    var pdx=(pen.tx-pen.x)*0.16,pdy=(pen.ty-pen.y)*0.16,pm=Math.hypot(pdx,pdy);if(pm>11){pdx*=11/pm;pdy*=11/pm;}pen.x+=pdx;pen.y+=pdy;
-    // камера мягко догоняет цель; если Вита уходит к краю — подвигаем, чтобы она всегда была на виду
-    if(BD.camF&&BD.follow&&!BD.ov){
-      // пока Вита идёт к новому месту — камера идёт вместе с ней, а на месте спокойно встаёт на рисунок
-      var vv=BD.vw||(BD.vw=bdView()),F=BD.camF,far=Math.hypot(pen.tx-pen.x,pen.ty-pen.y)>80;
-      BD.camT=far?{x:vv.W/2-pen.x*F.s,y:vv.top+vv.h*0.46-pen.y*F.s,s:F.s}:{x:F.x,y:F.y,s:F.s};}
-    if(BD.camT&&BD.follow&&!BD.ov){var v=BD.vw||(BD.vw=bdView()),sy=BD.camT.y+pen.y*BD.camT.s,top=v.top+60,bot=v.top+v.h-50;
-      if(sy<top)BD.camT.y+=top-sy;else if(sy>bot)BD.camT.y-=sy-bot;
-      var sx=BD.camT.x+pen.x*BD.camT.s;if(sx<30)BD.camT.x+=30-sx;else if(sx>v.W-40)BD.camT.x-=sx-(v.W-40);}
-    if(BD.camT){var c=BD.cam,t=BD.camT,k=0.075;c.x+=(t.x-c.x)*k;c.y+=(t.y-c.y)*k;c.s+=(t.s-c.s)*k;
-      if(Math.abs(t.x-c.x)<.3&&Math.abs(t.y-c.y)<.3&&Math.abs(t.s-c.s)<.0005){BD.cam={x:t.x,y:t.y,s:t.s};if(!BD.follow)BD.camT=null;}
+    if(live){try{var pt=live.e.getPointAtLength(live.L*bdEase(Math.min(1,(T-live.t0)/live.dur)));pen.x=pt.x+(live.ox||0);pen.y=pt.y;pen.at=T;}catch(e){}}
+    if(BD.camT){var c=BD.cam,t=BD.camT,k=Math.min(1,dt*0.0045);c.x+=(t.x-c.x)*k;c.y+=(t.y-c.y)*k;c.s+=(t.s-c.s)*k;
+      if(Math.abs(t.x-c.x)<.3&&Math.abs(t.y-c.y)<.3&&Math.abs(t.s-c.s)<.0005){BD.cam={x:t.x,y:t.y,s:t.s};BD.camT=null;}
       bdCamApply();}
-    var lx=((pen.x%(BD_W+BD_GAP))+(BD_W+BD_GAP))%(BD_W+BD_GAP),f=lx>BD_W-64?-1:lx<64?1:pen.f;pen.f=f;
-    var g=document.getElementById('bdPen');
-    if(g)g.setAttribute('transform','translate('+pen.x.toFixed(1)+' '+pen.y.toFixed(1)+') scale('+f+' 1)');
+    bdFlowFrame();bdMsFrame(dt);
     BD.raf=requestAnimationFrame(tick);
   };
   BD.raf=requestAnimationFrame(tick);
 }
-function bdPenTo(x,y){if(BD.pen){BD.pen.tx=x;BD.pen.ty=y;}}
-function bdTalk(on){var g=document.getElementById('bdPen');if(g)g.classList.toggle('talk',!!on);}
+// персонаж — поверх доски, размер не меняется при зуме. Стоит под тем, что сейчас рисует, и не уходит из кадра
+function bdMsFrame(dt){
+  var m=document.getElementById('bdMs');if(!m)return;
+  var v=BD.vw||(BD.vw=bdView()),S=64,c=BD.cam,pen=BD.pen||{},act=BD.playing&&BD.T-(pen.at||-1e9)<260,it=BD.cur;
+  var ax=it?it.x+BD_W-30:(pen.x||60),ay=it?it.y+it.h+6:(pen.y||60),px=ax*c.s+c.x,py=ay*c.s+c.y;
+  var dx=px-S+8,dy=py,x0=8,x1=v.W-S-8,y0=v.top+6,y1=v.top+v.h-S-36;
+  var out=dx<x0-30||dx>x1+30||dy<y0-30||dy>y1+30;dx=Math.max(x0,Math.min(x1,dx));dy=Math.max(y0,Math.min(y1,dy));
+  var M=BD.mpos;if(!M)M=BD.mpos={x:dx,y:dy,t:0,ex:0,ey:0,tl:0};
+  if(BD.drag){M.x=dx;M.y=dy;}
+  else{var k=Math.min(1,dt*0.0035),mx=(dx-M.x)*k,my=(dy-M.y)*k,mm=Math.hypot(mx,my),cap=dt*0.5;if(mm>cap){mx*=cap/mm;my*=cap/mm;}M.x+=mx;M.y+=my;}
+  // взгляд: на мел, пока рисует; когда говорит — то на рисунок, то на вас. Плавно, без дрожи
+  var tx=act?pen.x*c.s+c.x:px-S,ty=act?pen.y*c.s+c.y:py-50;M.t+=dt;
+  if(!act&&(!BD.playing||(m.classList.contains('talk')&&M.t%4200>2600))){tx=M.x+S/2;ty=M.y+S*1.6;}
+  var ex=tx-(M.x+S/2),ey=ty-(M.y+S*.55),el=Math.hypot(ex,ey)||1,r=Math.min(1,el/50)*2.8,q=Math.min(1,dt*0.009);
+  M.ex+=(ex/el*r-M.ex)*q;M.ey+=(ey/el*r-M.ey)*q;
+  var lean=act?Math.max(-8,Math.min(8,ex/16)):0;M.tl+=(lean-M.tl)*Math.min(1,dt*0.004);
+  m.style.transform='translate3d('+M.x.toFixed(1)+'px,'+M.y.toFixed(1)+'px,0) rotate('+M.tl.toFixed(2)+'deg)';
+  var pp=m.querySelector('.pp');if(pp)pp.setAttribute('transform','translate('+M.ex.toFixed(2)+' '+M.ey.toFixed(2)+')');
+  var tip=document.getElementById('bdTip');if(tip){tip.classList.toggle('on',act);if(act)tip.style.transform='translate3d('+(pen.x*c.s+c.x).toFixed(1)+'px,'+(pen.y*c.s+c.y).toFixed(1)+'px,0)';}
+  if(out&&!BD.follow&&!BD.ov){var f=document.getElementById('bdFollow');if(f&&f.style.display==='none')f.style.display='';}
+}
+// поток по схеме: кровь, моча, свет, импульс — точки бегут по стрелкам схемы. На паузе стоят
+function bdFlowFrame(){
+  var g=document.getElementById('bdFlow');if(!g)return;
+  BD.flows.forEach(function(fl){
+    if(!fl.els){fl.els=[];fl.a.forEach(function(a){for(var k=0;k<3;k++){var c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('r','5.5');c.setAttribute('fill',a[4]);c.setAttribute('stroke','rgba(0,0,0,.35)');c.setAttribute('stroke-width','1.5');c.setAttribute('opacity','0');g.appendChild(c);fl.els.push({c:c,a:a,k:k});}});}
+    var t=BD.A-fl.t0;
+    fl.els.forEach(function(o){if(t<0){o.c.setAttribute('opacity','0');return;}
+      var a=o.a,u=(t/1800+o.k/3)%1,x=a[0]+(a[2]-a[0])*u,y=a[1]+(a[3]-a[1])*u;
+      o.c.setAttribute('cx',x.toFixed(1));o.c.setAttribute('cy',y.toFixed(1));o.c.setAttribute('opacity',Math.min(1,u*6,(1-u)*6).toFixed(2));});
+  });
+}
+function bdPenTo(x,y){if(BD.pen){BD.pen.x=x;BD.pen.y=y;BD.pen.at=BD.T;}}
+function bdTalk(on){var g=document.getElementById('bdMs');if(g)g.classList.toggle('talk',!!on);}
+addEventListener('resize',function(){BD.vw=null;});
 // ---------- шаги ----------
-function bdTimer(fn,ms){var t=setTimeout(fn,ms);BD.timers.push(t);return t;}
+function bdTimer(fn,ms){var t={at:BD.T+(ms||0),fn:fn};BD.tq.push(t);return t;}
 function bdStop(){
-  BD.tok++;BD.timers.forEach(clearTimeout);BD.timers=[];BD.playing=false;BD.strokes=[];bdTalk(false);
+  BD.tok++;BD.tq=[];BD.timers=[];BD.waitAnswer=null;BD.playing=false;BD.paused=false;BD.strokes=[];bdTalk(false);BD.auPaused=false;BD.ssPaused=false;
   try{if(BD.au){BD.au.onended=null;BD.au.pause();}}catch(e){}
   try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
 }
@@ -16444,11 +16581,12 @@ function bdGo(i){
     // ИИ ещё дописывает — Вита «думает» у доски, продолжим сами
     BD.waitNext=i;BD.playing=true;bdPPUi();
     var cap0=document.getElementById('bdCap');if(cap0)cap0.innerHTML='<span class="bd-dots"><i></i><i></i><i></i></span>';
-    var g0=document.getElementById('bdPen');if(g0)g0.classList.add('think');
+    var g0=document.getElementById('bdMs');if(g0)g0.classList.add('think');
     return;
   }
-  var g=document.getElementById('bdPen');if(g)g.classList.remove('think');
+  var g=document.getElementById('bdMs');if(g)g.classList.remove('think');
   BD.step=i;BD.playing=true;bdPPUi();
+  BD.flows=[];var fg=document.getElementById('bdFlow');if(fg)fg.innerHTML='';
   var cam=document.getElementById('bdCam');
   cam.innerHTML='';
   BD.items.forEach(function(it){if(it.step<i||it.ask&&it.step===i)bdDraw(cam,it,false);});
@@ -16459,44 +16597,57 @@ function bdGo(i){
   var mine=BD.items.filter(function(it){return it.step===i&&!it.ask;});
   // новый шаг — снова следим за рисунком
   if(!BD.follow&&!BD.ov){BD.follow=true;var fb=document.getElementById('bdFollow');if(fb)fb.style.display='none';}
-  if(mine.length){bdFocusItem(mine[0]);bdPenTo(mine[0].x+40,mine[0].y+10);}
+  if(mine.length){BD.cur=mine[0];bdFocusStep(mine);}
+  BD.drawEnd=BD.T;
   bdSpeak(st.say,i,function(dur){
     if(tok!==BD.tok)return;
-    // рисуем, пока звучит фраза: рисунок успевает раньше голоса, чтобы глаз видел то, о чём говорят
-    var total=Math.max(2400,dur*0.86),each=total/Math.max(mine.length,1);
-    mine.forEach(function(it,k){bdTimer(function(){if(tok!==BD.tok)return;bdDraw(cam,it,each*0.92);bdFocusItem(it);},k*each);});
+    // как учитель у доски: одна вещь, потом следующая — без спешки и без возвратов к нарисованному
+    var t=0;mine.forEach(function(it){var d=bdItemDur(it);bdTimer(function(){if(tok!==BD.tok)return;BD.cur=it;bdDraw(cam,it,d);bdKeepInView(it);},t);t+=d+350;});
+    BD.drawEnd=BD.T+t;
   },function(){
     if(tok!==BD.tok)return;
-    bdTimer(function(){if(tok===BD.tok&&BD.playing)bdGo(i+1);},700);
+    // договорил — даём дорисовать, короткая пауза, и только потом дальше
+    var qf=mine.map(function(it){return it.f;}).filter(function(f){return f.t==='question'&&f.options&&f.options.length&&f.answer!=null;})[0];
+    bdTimer(function(){if(tok!==BD.tok||!BD.playing)return;
+      // вопрос с вариантами: ждём ответа, персонаж «думает»
+      if(qf&&!(qf._tried||[]).some(function(k){return k===qf.answer;})){BD.waitAnswer=function(){if(tok===BD.tok)bdGo(i+1);};var g=document.getElementById('bdMs');if(g)g.classList.add('think');return;}
+      bdGo(i+1);},Math.max(0,BD.drawEnd-BD.T)+900);
   });
 }
+// сколько рисовать фигуру: по размеру и тексту, спокойно (≈ как рукой)
+function bdItemDur(it){var n=JSON.stringify(it.f||{}).length;return Math.max(1500,Math.min(5600,700+it.h*6+n*9));}
+// камера: шаг целиком, если помещается; иначе — первая фигура. Дальше двигаемся, только если фигура ушла из кадра
+function bdFocusStep(mine){var v=bdView(),s=Math.min(v.W/(BD_W+36),1.6),y0=mine[0].y,y1=y0;
+  mine.forEach(function(it){y1=Math.max(y1,it.y+it.h);});
+  if((y1-y0)*s<=v.h*0.78)bdFocus(mine[0].x+BD_W/2,(y0+y1)/2+24);else bdFocusItem(mine[0]);}
+function bdKeepInView(it){if(!BD.follow||BD.ov)return;var v=bdView(),c=BD.camT||BD.cam,top=it.y*c.s+c.y,bot=(it.y+it.h)*c.s+c.y;
+  if(top<v.top+8||bot>v.top+v.h-90)bdFocusItem(it);}
 function bdEnd(){
   BD.playing=false;BD.waitNext=null;bdPPUi('end');bdTalk(false);
-  document.querySelectorAll('#bdSegs i').forEach(function(s){s.className='done';});
+  document.querySelectorAll('#bdSegs button').forEach(function(s){s.className='done';});
+  BD.flows=[];var fg0=document.getElementById('bdFlow');if(fg0)fg0.innerHTML='';
   var cam=document.getElementById('bdCam');if(cam){cam.innerHTML='';BD.items.forEach(function(it){bdDraw(cam,it,false);});for(var k=1;k<BD.board.steps.length;k++)bdLink(cam,k,false);}
-  var last=BD.items[BD.items.length-1];if(last)bdPenTo(last.x+BD_W-60,last.y+last.h+10);
-  bdTimer(function(){if(BD.view==='play')bdOverview(true);},900);
-  var cap=document.getElementById('bdCap');if(cap){cap.innerHTML='Вот вся доска. Нажми на шаг, чтобы пересмотреть, или спроси дальше.';}
+  var last=BD.items[BD.items.length-1];if(last)BD.cur=last;
+  setTimeout(function(){if(BD.view==='play'&&!BD.playing)bdOverview(true);},900);
+  var cap=document.getElementById('bdCap');if(cap){cap.innerHTML='Вот вся доска. Нажмите на шаг, чтобы пересмотреть, или спросите ещё.';}
 }
 function bdToggle(){
   if(!BD.board)return;
   if(BD.playing){
     BD.playing=false;BD.paused=true;bdTalk(false);
-    try{if(BD.au&&!BD.au.paused)BD.au.pause();}catch(e){}
-    try{if(window.speechSynthesis)speechSynthesis.pause();}catch(e){}
+    try{if(BD.au&&!BD.au.paused){BD.au.pause();BD.auPaused=true;}}catch(e){}
+    try{if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.pause();BD.ssPaused=true;}}catch(e){}
     bdPPUi();
   }else{
-    BD.playing=true;bdPPUi();
-    var resumed=false;
-    try{if(BD.au&&BD.au.src&&BD.au.paused&&BD.au.currentTime>0&&!BD.au.ended){BD.au.play();resumed=true;bdTalk(true);}}catch(e){}
-    try{if(!resumed&&window.speechSynthesis&&speechSynthesis.paused){speechSynthesis.resume();resumed=true;bdTalk(true);}}catch(e){}
-    if(!resumed)bdGo(BD.step<0?0:BD.step+(BD.paused?0:1));
-    BD.paused=false;
+    if(BD.step<0){bdGo(0);return;}
+    BD.playing=true;BD.paused=false;bdPPUi();
+    try{if(BD.auPaused&&BD.au){BD.auPaused=false;var pl=BD.au.play();if(pl&&pl.catch)pl.catch(function(){});bdTalk(true);}}catch(e){}
+    try{if(BD.ssPaused){BD.ssPaused=false;speechSynthesis.resume();bdTalk(true);}}catch(e){}
   }
 }
 function bdPPUi(end){
   var b=document.getElementById('bdPP');if(!b)return;
-  b.innerHTML='<i class="ti ti-'+(BD.playing?'player-pause-filled':end?'reload':'player-play-filled')+'" aria-hidden="true"></i>';
+  b.innerHTML='<i class="ti ti-'+(BD.playing?'player-pause-filled':end?'rotate':'player-play-filled')+'" aria-hidden="true"></i>';
   b.setAttribute('aria-label',BD.playing?'Пауза':end?'Сначала':'Продолжить');
   if(end)b.onclick=function(){b.onclick=bdToggle;bdGo(0);};else b.onclick=bdToggle;
 }
@@ -16521,7 +16672,8 @@ function bdSpeak(text,i,onStart,onEnd){
       a.onerror=function(){if(started||tok!==BD.tok)return;
         if(!retried){retried=true;bdTimer(function(){if(!started&&tok===BD.tok)tryPlay(url+(url.indexOf('?')<0?'?':'&')+'r='+Date.now());},600);return;}
         giveUp();};
-      a.onloadedmetadata=function(){try{a.playbackRate=BD_RATE;}catch(e){}if(started||tok!==BD.tok)return;started=true;BD.gem=true;bdTalk(true);onStart((a.duration||est/1000)*1000/BD_RATE);};
+      a.onloadedmetadata=function(){try{a.playbackRate=BD_RATE;}catch(e){}if(started||tok!==BD.tok)return;started=true;BD.gem=true;bdTalk(true);onStart((a.duration||est/1000)*1000/BD_RATE);
+        if(!BD.playing){try{a.pause();}catch(e){}BD.auPaused=true;bdTalk(false);}};
       a.src=src;a.muted=false;try{a.playbackRate=BD_RATE;a.preservesPitch=true;}catch(e){}
       var p=a.play();if(p&&p.catch)p.catch(function(e){if(started||tok!==BD.tok)return;
         if(e&&e.name==='NotAllowedError'){giveUp();return;}   // браузер не дал играть звук — шаг идёт с субтитрами
@@ -16543,15 +16695,25 @@ function bdVoiceWait(){return BD.gem||bdAnyAudio()?15000:10000;}
 function bdPhone(text,tok,onStart,fin,est){
   try{
     if(!window.speechSynthesis)throw 0;
-    var u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=1.05;
-    var v=speechSynthesis.getVoices().filter(function(x){return /^ru/i.test(x.lang);});if(v.length)u.voice=v.filter(function(x){return /Milena|Google|Yuri/i.test(x.name);})[0]||v[0];
+    var u=new SpeechSynthesisUtterance(text),o=(BD_MS[BD.ms]||BD_MS.cell).ph,male=/yuri|юри|maxim|макс|dmitr|дмит|pavel|пав|male|муж/i;u.lang='ru-RU';u.rate=o.rate;u.pitch=o.pitch;
+    var v=speechSynthesis.getVoices().filter(function(x){return /^ru/i.test(x.lang);});if(v.length)u.voice=v.filter(function(x){return o.sex==='m'?male.test(x.name):!male.test(x.name);})[0]||v[0];
     u.onend=fin;u.onerror=fin;speechSynthesis.cancel();speechSynthesis.speak(u);bdTalk(true);onStart(est);
     bdTimer(fin,est+6000);
   }catch(e){onStart(est);bdTimer(fin,est);}
 }
 function bdSteps(){
-  var h='<div class="bd-sheet" role="dialog" aria-label="Шаги"><div class="bd-sh-h"><b>Шаги объяснения</b><button type="button" class="bd-sq" onclick="this.closest(\'.bd-sheet\').remove()" aria-label="Закрыть"><i class="ti ti-x" aria-hidden="true"></i></button></div>'
-    +BD.board.steps.map(function(s,i){return '<button type="button" class="bd-st'+(i===BD.step?' on':'')+'" onclick="this.closest(\'.bd-sheet\').remove();bdGo('+i+')"><span>'+(i+1)+'</span><p>'+esc(s.say)+'</p></button>';}).join('')+'</div>';
+  var old=document.querySelector('#bdRoot .bd-sheet');if(old)old.remove();
+  var h='<div class="bd-sheet" role="dialog" aria-label="Шаги и текст"><div class="bd-sh-h"><b>Шаги и текст</b><button type="button" class="bd-rb" onclick="this.closest(\'.bd-sheet\').remove()" aria-label="Закрыть"><i class="ti ti-x" aria-hidden="true"></i></button></div>'
+    +BD.board.steps.map(function(s,i){return '<button type="button" class="bd-st'+(i===BD.step?' on':'')+'" onclick="this.closest(\'.bd-sheet\').remove();bdGo('+i+')"><span>'+(i+1)+'</span><p>'+esc(s.say)+'</p></button>';}).join('')
+    +'<button type="button" class="bd-st bd-st-act" onclick="bdTrCopy()"><i class="ti ti-copy" aria-hidden="true"></i><p>Скопировать весь текст</p></button></div>';
+  BD.el.insertAdjacentHTML('beforeend',h);
+}
+function bdMoreSheet(){
+  var old=document.querySelector('#bdRoot .bd-sheet');if(old)old.remove();var cur=bdBgGet();
+  var h='<div class="bd-sheet" role="dialog" aria-label="Персонаж и доска"><div class="bd-sh-h"><b>Персонаж</b><button type="button" class="bd-rb" onclick="this.closest(\'.bd-sheet\').remove()" aria-label="Закрыть"><i class="ti ti-x" aria-hidden="true"></i></button></div>'
+    +bdMsPick()+'<b class="bd-sh-sub">Фон доски</b><div class="bd-seg">'
+    +BD_BG.map(function(b){return '<button type="button" aria-pressed="'+(cur===b[0])+'" onclick="bdBgSet(\''+b[0]+'\');this.parentNode.querySelectorAll(\'button\').forEach(function(x){x.setAttribute(\'aria-pressed\',String(x===this));},this)">'+b[1]+'</button>';}).join('')+'</div>'
+    +'<button type="button" class="bd-st bd-st-act" onclick="this.closest(\'.bd-sheet\').remove();bdShare()"><i class="ti ti-share" aria-hidden="true"></i><p>Поделиться объяснением</p></button></div>';
   BD.el.insertAdjacentHTML('beforeend',h);
 }
 // следующий вопрос — на той же доске: плашка с вопросом и ответ ниже уже нарисованного; ИИ видит весь разговор
@@ -16570,38 +16732,38 @@ function bdFollowUp(){
   for(var k=1;k<from;k++)bdLink(cam,k,false);
   var ban=BD.items.filter(function(it){return it.ask&&it.step===from;})[0];
   BD.ov=false;BD.follow=true;bdOvUi();var fb=document.getElementById('bdFollow');if(fb)fb.style.display='none';
-  if(ban){bdDraw(cam,ban,900);bdFocus(BD_W/2,ban.y+ban.h/2+60,true);bdPenTo(ban.x+BD_W-70,ban.y+ban.h+14);}
+  if(ban){BD.cur=ban;bdDraw(cam,ban,false);bdFocus(BD_W/2,ban.y+ban.h/2+60,true);}
   var cap=document.getElementById('bdCap');if(cap)cap.innerHTML='<span class="bd-dots"><i></i><i></i><i></i></span>';
-  var g=document.getElementById('bdPen');if(g)g.classList.add('think');
-  var back=function(msg){T.pop();var g2=document.getElementById('bdPen');if(g2)g2.classList.remove('think');bdLayout();bdEnd();if(msg)toast2(msg);};
+  var g=document.getElementById('bdMs');if(g)g.classList.add('think');
+  var back=function(msg){T.pop();var g2=document.getElementById('bdMs');if(g2)g2.classList.remove('think');bdLayout();bdEnd();if(msg)toast2(msg);};
   var add=function(p){
     var steps=p.board&&p.board.steps||[],nw=steps.slice(BD.board.steps.length-from);
     if(nw.length){nw.forEach(function(s){BD.board.steps.push(s);BD.seen.push(Date.now());});bdLayout();}
     (p.audio||[]).forEach(function(a,k){if(a)BD.audio[from+k]=a;});
   };
   var send=async function(){
-    var body={token:S.token||vAdminToken(),text:t,mode:BD.mode,qid:BD.ctx.qid,topic_id:BD.ctx.topicId,hist:hist},j;
+    var body={token:S.token||vAdminToken(),text:t,mode:BD.mode,voice:BD.ms,qid:BD.ctx.qid,topic_id:BD.ctx.topicId,hist:hist},j;
     try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json();}
-    catch(e){j={status:'error',reason:'Нет связи. Проверь интернет'};}
+    catch(e){j={status:'error',reason:'Нет связи. Проверьте интернет'};}
     if(BD.view!=='play')return;
     if(j.left!=null&&VP){VP.board_used=VP.board_limit-j.left;}
     if(j.status==='limit'){back();if(j.own&&!j.limit){VP_AT=0;try{vpLoad(true);}catch(e){}vpWall('board');}else toast2(j.week?'Доска на этой неделе всё':'Доска на сегодня всё');return;}
     if(j.status==='plus_only'){BD.mode='short';return send();}
-    if(j.status==='forbidden'){if(!BD.relog){BD.relog=1;var okr=await vxRelog();BD.relog=0;if(okr)return send();}back('Вход устарел. Закрой Vita и открой заново из бота');return;}
+    if(j.status==='forbidden'){if(!BD.relog){BD.relog=1;var okr=await vxRelog();BD.relog=0;if(okr)return send();}back('Вход устарел. Закройте Vita и откройте заново из бота');return;}
     if(j.status==='ok'){add(j);BD.live=false;bdGo(from);return;}
-    if(j.status!=='run'){back(j.reason||'Не получилось ответить. Попробуй ещё раз');return;}
+    if(j.status!=='run'){back(j.reason||'Не получилось ответить. Попробуйте ещё раз');return;}
     var job=j.job,t0=Date.now(),first=0,started=false;BD.job=job;
     while(BD.job===job){
       await new Promise(function(r){setTimeout(r,started?1000:700);});
       if(BD.job!==job)return;
       var p;try{var r2=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S.token||vAdminToken(),job:job})});p=await r2.json();}catch(e){continue;}
       if(BD.job!==job)return;
-      if(p.status==='error'){BD.job=null;if(!started)back(p.reason||'Не получилось ответить. Попробуй ещё раз');else{BD.live=false;bdLiveDone();}return;}
-      if(p.voice==='off'&&!BD.voiceMsg){BD.voiceMsg=1;toast2('Голос сейчас недоступен — читай субтитры внизу');}
+      if(p.status==='error'){BD.job=null;if(!started)back(p.reason||'Не получилось ответить. Попробуйте ещё раз');else{BD.live=false;bdLiveDone();}return;}
+      if(p.voice==='off'&&!BD.voiceMsg){BD.voiceMsg=1;toast2('Голос сейчас недоступен — читайте субтитры внизу');}
       if(!started){
         var n=(p.board&&p.board.steps||[]).length;
         if(n){if(!first)first=Date.now();
-          if(p.audio&&p.audio[0]||Date.now()-first>12000||p.status==='ok'){started=true;add(p);BD.live=p.status!=='ok';var g3=document.getElementById('bdPen');if(g3)g3.classList.remove('think');bdGo(from);}}
+          if(p.audio&&p.audio[0]||Date.now()-first>12000||p.status==='ok'){started=true;add(p);BD.live=p.status!=='ok';var g3=document.getElementById('bdMs');if(g3)g3.classList.remove('think');bdGo(from);}}
       }else{add(p);bdSegsUi();bdTryNext();}
       if(p.status==='ok'){BD.job=null;if(started)bdLiveDone();return;}
     }
@@ -16619,12 +16781,14 @@ async function bdHistory(){
   var rows=[];try{rows=await vRpc('board_mine',{p_token:S.token||vAdminToken()})||[];}catch(e){}
   var el=document.getElementById('bdHist');if(!el)return;
   el.innerHTML=rows.length?rows.map(function(r){return '<button type="button" class="bd-hr" onclick="bdReopen(\''+esc(r.key)+'\')"><span class="bd-si" style="--c:#79BEFF"><i class="ti ti-chalkboard" aria-hidden="true"></i></span><span><b>'+esc(r.q)+'</b><small>'+r.steps+' '+vplural(r.steps,'шаг','шага','шагов')+' · '+vpDate(r.at)+'</small></span><i class="ti ti-player-play-filled" aria-hidden="true"></i></button>';}).join('')
-    :'<div class="bd-wait"><b>Пока пусто</b><small>Здесь будут объяснения, которые ты смотрел. Повторно — бесплатно.</small></div>';
+    :'<div class="bd-wait"><b>Пока пусто</b><small>Здесь будут объяснения, которые вы смотрели. Повторно — бесплатно.</small></div>';
 }
 async function bdReopen(key){
   bdUnlock();bdWait('Открываю…');
-  try{var r=await fetch(vBotUrl('/u/board'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S.token||vAdminToken(),key:key})});var j=await r.json();
-    if(j.status==='ok'){BD.q=j.board.title;bdPlay(j);}else bdFail(j.reason||'Не открылось');}catch(e){bdFail('Нет связи');}
+  try{var r=await fetch(vBotUrl('/u/board'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S.token||vAdminToken(),key:key,voice:BD.ms})});var j=await r.json();
+    if(j.status==='ok'){BD.q=j.board.title;bdPlay(j);}
+    else if(j.status==='run'){BD.q='';bdWaitText('Озвучиваю голосом персонажа…');bdPollJob(j,vBotUrl('/u/board'));}
+    else bdFail(j.reason||'Не открылось');}catch(e){bdFail('Нет связи');}
 }
 // ---------- рисование: фигуры «от руки» ----------
 function bdR(seed){var x=Math.sin(seed*999.13)*43758.5453;return x-Math.floor(x);}
@@ -16819,7 +16983,7 @@ function bdMeasure(f){
     case 'note':return bdWrap(f.text,24,BD_W-76).length*29+30;
     case 'list':return f.items.reduce(function(s,t){return s+bdWrap(t,23,BD_W-74).length*27+8;},0)+6;
     case 'formula':return bdWrap(f.text,30,BD_W-40).length*36+30;
-    case 'question':return bdWrap(f.text,25,BD_W-84).length*30+38;
+    case 'question':return bdWrap(f.text,25,BD_W-88).length*30+56+(f.options&&f.options.length?f.options.length*50+8:0)+(f.options&&f.options.length?78:0);
   }return 40;
 }
 function bdMaxLines(arr,size,w){return arr.reduce(function(m,t){return Math.max(m,bdWrap(t,size,w).length);},1);}
@@ -16827,13 +16991,13 @@ function bdLinesH(s){return (s.lines||[]).reduce(function(h,t){return h+bdWrap(t
 function bdDraw(cam,it,dur){
   var f=it.f,y=it.y,cx=BD_W/2,paths=[],texts=[],W=BD_COL.white,
     P=function(d,c,w){paths.push({d:d,c:c||W,w:w||3});},
-    T=function(x,yy,t,size,c,anchor,weight){texts.push({x:x,y:yy,t:t,s:size,c:c||W,a:anchor||'middle',w:weight||600});},fills=[];
+    T=function(x,yy,t,size,c,anchor,weight){texts.push({x:x,y:yy,t:t,s:size,c:c||W,a:anchor||'middle',w:weight||600});},fills=[],card=null;
   BD_SEED=Math.round(y*7+3);
   var col=function(c){return BD_COL[c]||W;};
   switch(f.t){
     case 'ask':{var la=bdWrap(f.text,22,BD_W-56),ha=la.length*28+56;
       bdBox(6,y,BD_W-12,ha).forEach(function(d){P(d,BD_COL.blue,2.4);});
-      T(26,y+31,'Твой вопрос',17,BD_COL.blue,'start',700);
+      T(26,y+31,'Ваш вопрос',17,BD_COL.blue,'start',700);
       la.forEach(function(l,k){T(26,y+60+k*28,l,22,W,'start',700);});break;}
     case 'title':bdWrap(f.text,36,BD_W-40).forEach(function(l,k){T(20,y+33+k*40,l,36,BD_COL.pink,'start',700);});
       P(bdLine(20,y+bdWrap(f.text,36,BD_W-40).length*40+2,Math.min(BD_W-30,20+f.text.length*15),y+bdWrap(f.text,36,BD_W-40).length*40,1.2),BD_COL.pink,2.4);break;
@@ -16868,8 +17032,9 @@ function bdDraw(cam,it,dur){
     case 'list':{var yy=y+24;f.items.forEach(function(t,k){var ls=bdWrap(t,23,BD_W-74);P(bdCircle(32,yy-8,5,5,0.4),[BD_COL.yellow,BD_COL.blue,BD_COL.green,BD_COL.pink][k%4],3.4);
         ls.forEach(function(l,q){T(50,yy+q*27,l,23,W,'start');});yy+=ls.length*27+8;});break;}
     case 'formula':{var fl=bdWrap(f.text,30,BD_W-40),fy=y+38+(fl.length-1)*36;fl.forEach(function(l,k){T(cx,y+38+k*36,l,30,BD_COL.yellow,'middle',700);});P(bdLine(cx-130,fy+16,cx+130,fy+14,1.5),BD_COL.yellow,2.6);P(bdLine(cx-120,fy+22,cx+120,fy+21,1.5),BD_COL.yellow,2);break;}
-    case 'question':{var qs=bdWrap(f.text,25,BD_W-84),hq=qs.length*30+24;
-      bdBox(26,y,BD_W-52,hq).forEach(function(d){P(d,BD_COL.blue,2.6);});T(BD_W-40,y+28,'?',34,BD_COL.blue,'middle',700);qs.forEach(function(l,k){T(cx-8,y+33+k*30,l,25,BD_COL.blue,'middle',700);});break;}
+    case 'question':{var qs=bdWrap(f.text,25,BD_W-88);card={x:22,y:y,w:BD_W-44,h:bdMeasure(f)};
+      T(44,y+30,'Вопрос',18,'#8A8270','start',700);qs.forEach(function(l,k){T(44,y+62+k*30,l,25,'#1F2A3A','start',700);});
+      if(f.options&&f.options.length)card.opts={y:y+62+qs.length*30-8,f:f};break;}
     case 'timeline':{var yy=y+18,x0=92;
       f.items.forEach(function(e,k){var ls=bdWrap(e.text,22,BD_W-150),h=Math.max(1,ls.length)*26+30;
         P(bdCircle(x0,yy+6,8,8,0.5),k===f.items.length-1?BD_COL.pink:BD_COL.yellow,3.2);
@@ -16916,14 +17081,16 @@ function bdDraw(cam,it,dur){
       (f.notes||[]).forEach(function(n){var L=S.labels.find(function(l){return l.id===n.id;});if(!L)return;
         var nx=(n.side==='left'?24:BD_W-24)-sx0,ny=n.y||L.y+70;var lt=n.side==='left';P(bdLine(L.x+(lt?-14:14),L.y-6,lt?nx+70:nx-70,ny-24,0.8),BD_COL.yellow,2);
         bdWrap(n.text,20,118).forEach(function(q,k){T(nx,ny+k*22,q,20,BD_COL.yellow,lt?'start':'end',700);});});
+      if(S.flow&&S.flow.length&&f.flow!==false&&document.getElementById('bdFlow')){var fx=sx0+(it.x||0);BD.flows.push({a:S.flow.map(function(a){return [a[0]+fx,a[1]+sy0+8,a[2]+fx,a[3]+sy0+8,BD_COL[a[4]]||W];}),t0:BD.A+(dur||0)*0.7});}
       paths.forEach(function(p){p.d=bdShift(p.d,sx0,sy0);});fills.forEach(function(p){p.d=bdShift(p.d,sx0,sy0,1);});
       texts.forEach(function(t){t.x+=sx0;t.y+=sy0;});
       break;}
   }
   var g=document.createElementNS('http://www.w3.org/2000/svg','g');cam.appendChild(g);var ox=it.x||0;if(ox)g.setAttribute('transform','translate('+ox+' 0)');
+  if(card)bdCard(g,card,dur,ox);
   fills.forEach(function(p){var e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p.d);e.setAttribute('fill',p.c);e.setAttribute('fill-opacity','.18');e.setAttribute('stroke','none');g.appendChild(e);
     if(dur){e.style.opacity=0;bdTimer(function(){e.style.transition='opacity .6s';e.style.opacity=1;},dur*0.5);}});
-  var nT=texts.reduce(function(s,t){return s+t.t.length;},0)||1,pd=dur?dur*0.5/Math.max(paths.length,1):0,td=dur?dur*0.5:0,t0=0,now=performance.now();
+  var nT=texts.reduce(function(s,t){return s+t.t.length;},0)||1,pd=dur?dur*0.5/Math.max(paths.length,1):0,td=dur?dur*0.5:0,t0=0,now=BD.T;
   paths.forEach(function(p){
     var e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p.d);e.setAttribute('fill','none');e.setAttribute('stroke',p.c);
     e.setAttribute('stroke-width',p.w);e.setAttribute('stroke-linecap','round');e.setAttribute('stroke-linejoin','round');g.appendChild(e);
@@ -16939,6 +17106,27 @@ function bdDraw(cam,it,dur){
     t0+=per;
   });
 }
+// карточка вопроса: появляется целиком (не рисуется), текст пишется внутри; варианты — нажимаются
+function bdCard(g,cd,dur,ox){var NS='http://www.w3.org/2000/svg',r=document.createElementNS(NS,'rect');
+  r.setAttribute('x',cd.x);r.setAttribute('y',cd.y);r.setAttribute('width',cd.w);r.setAttribute('height',cd.h);r.setAttribute('rx','20');r.setAttribute('fill','#F7F3E8');r.setAttribute('class','bd-cardr');g.appendChild(r);
+  if(dur){r.style.opacity=0;r.style.transition='opacity .45s';requestAnimationFrame(function(){r.style.opacity=1;});}
+  if(!cd.opts)return;var f=cd.opts.f,y0=cd.opts.y,og=document.createElementNS(NS,'g');g.appendChild(og);
+  var show=function(){f.options.slice(0,4).forEach(function(o,k){var y=y0+k*50,b=document.createElementNS(NS,'g');b.setAttribute('class','bd-opt');b.setAttribute('role','button');b.setAttribute('tabindex','0');b.setAttribute('aria-label',o);
+      var rr=document.createElementNS(NS,'rect');rr.setAttribute('x',cd.x+16);rr.setAttribute('y',y);rr.setAttribute('width',cd.w-32);rr.setAttribute('height',42);rr.setAttribute('rx','14');rr.setAttribute('fill','#fff');rr.setAttribute('stroke','#DED6C3');rr.setAttribute('stroke-width','1.5');b.appendChild(rr);
+      var tx=document.createElementNS(NS,'text');tx.setAttribute('x',cd.x+34);tx.setAttribute('y',y+27);tx.setAttribute('class','bd-optt');tx.setAttribute('fill','#1F2A3A');tx.textContent=o;b.appendChild(tx);og.appendChild(b);
+      var fs=16;while(fs>11){try{if(tx.getComputedTextLength()<=cd.w-64)break;}catch(e){break;}fs-=.5;tx.setAttribute('font-size',fs);}
+      var pick=function(e){if(e)e.stopPropagation();bdAnswer(f,k,og,cd);};b.addEventListener('click',pick);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});});
+    (f._tried||[]).forEach(function(k){bdAnswer(f,k,og,cd,true);});};
+  if(dur)bdTimer(show,dur*0.95);else show();}
+function bdAnswer(f,k,og,cd,again){if(og.dataset.done)return;var ok=k===f.answer,rs=og.querySelectorAll('rect');
+  if(!again){f._tried=(f._tried||[]).filter(function(x){return x!==k;}).concat([k]);}
+  rs[k].setAttribute('fill',ok?'#E3F7EE':'#FFE9EE');rs[k].setAttribute('stroke',ok?'#22BD7F':'#E5486C');
+  var old=og.querySelector('.bd-why');if(old)old.remove();
+  var why=(ok?(f.why||'Верно!'):(f.hint||'Не совсем. Попробуйте ещё раз.')),ls=bdWrap(why,20,cd.w-40),NS='http://www.w3.org/2000/svg',wg=document.createElementNS(NS,'g');wg.setAttribute('class','bd-why');
+  ls.slice(0,3).forEach(function(l,i){var t=document.createElementNS(NS,'text');t.setAttribute('x',cd.x+20);t.setAttribute('y',cd.y+cd.h-60+i*22);t.setAttribute('class','bd-tx');t.setAttribute('font-size','20');t.setAttribute('font-weight','700');t.setAttribute('fill',ok?'#0F7A50':'#B0284F');t.textContent=l;wg.appendChild(t);});
+  og.appendChild(wg);if(ok)og.dataset.done='1';if(again)return;
+  var cap=document.getElementById('bdCap');if(cap)cap.textContent=ok?'Верно!':'Почти. Попробуйте ещё раз.';
+  if(ok&&BD.waitAnswer){var go=BD.waitAnswer;BD.waitAnswer=null;var g=document.getElementById('bdMs');if(g)g.classList.remove('think');setTimeout(go,1400);}}
 // путь схемы → на место на доске; лёгкое дрожание руки, чтобы схема была «мелом», как остальное
 function bdShift(d,dx,dy,still){return String(d).replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,function(m,a,b){
   return (+a+dx+(still?0:bdJ(0.7))).toFixed(1)+' '+(+b+dy+(still?0:bdJ(0.7))).toFixed(1);});}
