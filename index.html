@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><meta name="vita-build" content="20261205125444">
+<head><meta name="vita-build" content="20261205131059">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Vita</title>
@@ -3922,7 +3922,8 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 #bdRoot .bd-tip.on{opacity:1}
 #bdRoot .bd-mascot{display:block;flex:none;width:auto;height:auto}
 #bdRoot .bd-mascot.hero{width:clamp(88px,16vh,146px);aspect-ratio:1;animation:bdFloat 4s ease-in-out infinite;filter:drop-shadow(0 18px 30px var(--ms-glow,rgba(45,208,143,.3)))}
-#bdRoot .bd-hero-ms{padding:0;border:none;background:none;border-radius:50%}
+#bdRoot .bd-hero-ms{position:relative;padding:0;border:none;background:none;border-radius:50%}
+#bdRoot .bd-hero-sw{position:absolute;right:-2px;bottom:6px;width:34px;height:34px;border-radius:50%;background:#1E2838;border:2px solid rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 #bdRoot .bd-mschip{display:inline-flex;align-items:center;gap:6px;height:36px;margin-top:2px;padding:0 12px 0 14px;border-radius:18px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--bd-tx2);font-size:14px;font-weight:800}
 #bdRoot .bd-mschip b{color:var(--ms,#2DD08F);font-size:16px;font-weight:900}
 #bdRoot .bd-mschip i{font-size:16px}
@@ -3958,11 +3959,6 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 @media (prefers-reduced-motion:reduce){#bdRoot .bod,#bdRoot .eyes,#bdRoot .mouth *{animation:none!important}}
 
 /* ===== Доска — один в один как прототип ===== */
-#bdRoot.bd-v-board{--bd-bg:#1A2230;font-family:Rubik,system-ui,-apple-system,sans-serif;background:#1A2230!important}
-#bdRoot.bd-v-board.bdg-green{--bd-bg:#1C3329;background:#1C3329!important}
-#bdRoot.bd-v-board .bd-board.bg-graphite{background:radial-gradient(120% 70% at 50% 35%,rgba(255,255,255,.05),transparent 70%),#1A2230;background-size:auto}
-#bdRoot.bd-v-board .bd-board.bg-green{background:radial-gradient(120% 70% at 50% 35%,rgba(255,255,255,.05),transparent 70%),#1C3329;background-size:auto;box-shadow:none}
-#bdRoot.bd-v-board .bd-top{background:none}
 #bdRoot.bd-v-board .bd-top .bd-rb{width:54px;height:54px;background:#1E2838;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #bdRoot.bd-v-board .bd-tt{height:54px;border-radius:27px;background:#1E2838;padding:7px 20px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #bdRoot.bd-v-board .bd-tt b{font-weight:600;font-size:16px;line-height:1.3;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3976,6 +3972,29 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 #bdRoot.bd-v-board .bd-cap{font-size:15.5px;font-weight:400;font-family:Rubik,system-ui,sans-serif;-webkit-line-clamp:2}
 #bdRoot.bd-v-board .bd-ms{width:70px;height:70px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
 #bdRoot .bd-sheet{font-family:Rubik,system-ui,sans-serif;z-index:30;background:#111826;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 100vmax rgba(4,7,14,.55),0 -20px 40px rgba(0,0,0,.45)}
+
+/* стартовый экран — те же цвета, шрифт и круглые кнопки, что в прототипе */
+#bdRoot.bd-v-board,#bdRoot.bd-v-start{font-family:Rubik,system-ui,-apple-system,sans-serif}
+#bdRoot.bd-v-start .bd-sq{width:54px;height:54px;border-radius:50%;background:#1E2838;border:1px solid rgba(255,255,255,.08);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#bdRoot.bd-v-start .bd-hero h1{font-family:Rubik,system-ui,sans-serif;font-weight:600;letter-spacing:-.4px}
+#bdRoot.bd-v-start .bd-hero p{font-weight:400;color:#9AA6B8}
+#bdRoot.bd-v-start .bd-sugg button{border:1px solid rgba(255,255,255,.08);border-radius:22px;background:#1E2838;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#bdRoot.bd-v-start .bd-sugg b{font-weight:500;font-size:15px;line-height:1.25;display:block;-webkit-line-clamp:4;overflow:visible}
+#bdRoot .bd-sdock{flex:none;border-radius:30px;background:#111826;border:1px solid rgba(255,255,255,.08);padding:10px;box-shadow:0 -6px 30px rgba(0,0,0,.35)}
+#bdRoot .bd-askw{flex:1;min-width:0;position:relative}
+#bdRoot .bd-sdock .bd-ask{background:#1E2838;font:400 16px Rubik,system-ui,sans-serif}
+#bdRoot .bd-sdock .bd-ask::placeholder{color:#7D889B}
+#bdRoot .bd-sdock .bd-rb{background:#1E2838;box-shadow:none}
+#bdRoot .bd-askw .bd-ask{width:100%;box-sizing:border-box;padding-right:44px}
+#bdRoot .bd-mic{position:absolute;right:4px;top:4px;width:38px;height:38px;border:none;border-radius:50%;background:none;color:#9AA6B8;display:grid;place-items:center;font-size:20px}
+#bdRoot .bd-mic.rec{color:#FF6F91;background:rgba(255,111,145,.14)}
+#bdRoot .bd-mic.wait{opacity:.5}
+#bdRoot.bd-v-start .bd-lenpop{left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+
+.hm-masc .pp,#bdRoot .bd-mascot .pp,#bdRoot .bd-pv .pp{transition:transform .22s ease-out}
+/* большой экран: доска — колонкой по центру, как в прототипе, а не на всю ширину */
+@media (min-width:560px){#bdRoot{left:50%!important;right:auto!important;width:440px!important;margin-left:-220px;padding-left:0!important;padding-right:0!important;box-shadow:0 0 0 100vmax rgba(4,7,14,.92)}
+ #bdRoot.bd-v-board .bd-dock{left:10px!important;right:10px!important;max-width:none}}
 </style>
 </head>
 <body>
@@ -12515,6 +12534,13 @@ function hmWeak(QS){
     +'<span class="hm-weak-pc">'+best.st.pct+'%</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>';
 }
 // карточка доски на главной: выбранный персонаж и его цвет (его же голос на доске)
+// глаза персонажей следят за пальцем и курсором — как живые (главная, старт доски, выбор персонажа)
+(function(){function look(e){var x=e.clientX,y=e.clientY;if(x==null)return;
+  try{if(typeof BD!=='undefined'&&BD)BD.ptr={x:x,y:y,at:Date.now()};}catch(er){}
+  document.querySelectorAll('.hm-masc svg,#bdRoot .bd-mascot svg,#bdRoot .bd-pv svg').forEach(function(s){var r=s.getBoundingClientRect();if(!r.width)return;
+    var dx=x-(r.left+r.width/2),dy=y-(r.top+r.height*.55),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/90)*2.8,pp=s.querySelector('.pp');
+    if(pp)pp.style.transform='translate('+(dx/d*k).toFixed(2)+'px,'+(dy/d*k).toFixed(2)+'px)';});}
+ document.addEventListener('pointermove',look,{passive:true});document.addEventListener('pointerdown',look,{passive:true});})();
 function hmBoardMs(){try{var k=bdMsKey()||'cell';return {k:k,name:BD_MS[k].name,svg:bdMsSvg(k,'hm')};}catch(e){return {k:'cell',name:'Клетка',svg:''};}}
 function hmBoard(){
   var m=hmBoardMs();
@@ -16249,14 +16275,16 @@ function bdStart(){
   var h='<div class="bd-start"><div class="bd-top">'+bdBackBtn()
     +'<button type="button" class="bd-sq" onclick="bdHistory()" aria-label="Мои объяснения"><i class="ti ti-history" aria-hidden="true"></i></button>'
     +'<span class="bd-sp"></span><button type="button" class="bd-bat" id="bdBat" onclick="vpWall(\'board\')"></button></div>'
-    +'<div class="bd-hero">'+bdMascot('hero')
+    +'<div class="bd-hero"><button type="button" class="bd-hero-ms" onclick="bdMsSheet()" aria-label="Сменить персонажа">'+bdMascot('hero')+'<span class="bd-hero-sw" aria-hidden="true"><i class="ti ti-refresh"></i></span></button>'
     +'<h1>Что объяснить?</h1><p>Нарисую на доске и объясню вслух.</p></div>'
     +'<div class="bd-sugg">'+BD_SUGG.map(function(s){return '<button type="button" onclick="bdAsk(this.dataset.q)" data-q="'+esc(s[2])+'"><span class="bd-si" style="--c:'+s[1]+'"><i class="ti ti-'+s[0]+'" aria-hidden="true"></i></span><b>'+esc(s[2])+'</b></button>';}).join('')+'</div>'
-    +'<div class="bd-comp"><textarea id="bdIn" rows="1" maxlength="400" placeholder="Тема, вопрос или что непонятно…" aria-label="Тема или вопрос" oninput="bdGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();bdAsk();}"></textarea>'
-    +'<div class="bd-crow">'+(vqCanRec()?'<button type="button" class="bd-ib" id="bdMic" onclick="bdMic()" aria-label="Сказать голосом"><i class="ti ti-microphone" aria-hidden="true"></i></button>':'')
-    +'<button type="button" class="bd-len" id="bdMode" onclick="bdLenMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Как подробно объяснить">'+bdModeHtml()+'</button><span class="bd-sp"></span>'
-    +'<button type="button" class="bd-send" onclick="bdAsk()" aria-label="Объяснить"><i class="ti ti-arrow-up" aria-hidden="true"></i></button></div></div></div>';
-  BD.el.innerHTML=h;BD.el.className='bd-v-start';bdBattery();
+    +'<div class="bd-sdock"><div class="bd-r2">'
+    +'<button type="button" class="bd-rb bd-plusb" id="bdPlus" onclick="bdAttach()" aria-label="Прикрепить фото"></button>'
+    +'<button type="button" class="bd-rb bd-lenb" id="bdMode" onclick="bdLenMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Как подробно объяснить">'+bdLenIcon()+'</button>'
+    +'<div class="bd-askw"><input id="bdIn" class="bd-ask" maxlength="400" placeholder="Ваш вопрос…" aria-label="Тема или вопрос" enterkeyhint="send" onkeydown="if(event.key===\'Enter\'){event.preventDefault();bdAsk();}">'
+    +(vqCanRec()?'<button type="button" class="bd-mic" id="bdMic" onclick="bdMic()" aria-label="Сказать голосом"><i class="ti ti-microphone" aria-hidden="true"></i></button>':'')+'</div>'
+    +'<button type="button" class="bd-rb bd-sendb" onclick="bdAsk()" aria-label="Объяснить"><i class="ti ti-arrow-up" aria-hidden="true"></i></button></div></div></div>';
+  BD.el.innerHTML=h;BD.el.className='bd-v-start';bdBattery();bdPlusUi();bdMsTheme();
   if(!bdMsKey())bdMsFirst();
 }
 // длина объяснения: Кратко — всем, Средне и Подробно — с Vita+ (когда подписка включена)
@@ -16289,9 +16317,9 @@ function bdMode(m){
   if(m!=='short'&&bdLongLocked()){bdLenClose();toast2((BD_LEN[m]||BD_LEN.long)[0]+' — с Vita+. Кратко — бесплатно');return;}
   BD.mode=m;bdLenClose();var b=document.getElementById('bdMode');if(b)b.innerHTML=b.classList.contains('bd-lenb')?bdLenIcon():bdModeHtml();}
 // фон доски: сетка, чистый, школьная доска — выбор запоминается
-var BD_BG=[['graphite','Графит'],['green','Зелёная']];
-function bdBgGet(){var v='graphite';try{v=localStorage.getItem('vitaBdBg')||'graphite';}catch(e){}if(v==='chalk')v='green';return BD_BG.some(function(b){return b[0]===v;})?v:'graphite';}
-function bdBgApply(){var el=document.getElementById('bdBoard'),k=bdBgGet();if(BD.el)BD.el.classList.toggle('bdg-green',k==='green');if(!el)return;['grid','clean','chalk'].concat(BD_BG.map(function(b){return b[0];})).forEach(function(b){el.classList.remove('bg-'+b);});el.classList.add('bg-'+k);}
+var BD_BG=[['grid','Сетка'],['clean','Чистый'],['chalk','Доска']];
+function bdBgGet(){var v='grid';try{v=localStorage.getItem('vitaBdBg')||'grid';}catch(e){}return BD_BG.some(function(b){return b[0]===v;})?v:'grid';}
+function bdBgApply(){var el=document.getElementById('bdBoard');if(!el)return;BD_BG.forEach(function(b){el.classList.remove('bg-'+b[0]);});el.classList.add('bg-'+bdBgGet());}
 function bdBgMenu(){
   var old=document.getElementById('bdBgPop');if(old){bdBgClose();return;}
   var cur=bdBgGet(),m=document.createElement('div');m.id='bdBgPop';m.className='bd-pop bd-bgpop';m.setAttribute('role','menu');
@@ -16321,7 +16349,7 @@ function bdTrCopy(){
   var ok=function(){toast2('Текст скопирован');},fb=function(){try{var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok();}catch(e){toast2('Не получилось скопировать');}};
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();}catch(e){fb();}
 }
-function bdGrow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,110)+'px';}
+function bdGrow(t){if(!t||t.tagName!=='TEXTAREA')return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,110)+'px';}
 // без подписки: 4 примера на главном экране доски — бесплатно, свой вопрос — с Vita+ (если админ не дал бесплатных)
 function bdIsSugg(t){var n=function(x){return String(x||'').toLowerCase().replace(/ё/g,'е').replace(/[^\wа-я]+/g,' ').trim();};
   return BD.mode==='short'&&!BD.ctx.qid&&!BD.ctx.topicId&&!BD.ctx.quote&&BD_SUGG.some(function(s){return n(s[2])===n(t);});}
@@ -16368,12 +16396,17 @@ function bdUnlock(){
 async function bdAsk(text,hist){
   var inp=document.getElementById('bdIn');
   text=String(text||(inp&&inp.value)||'').trim();
-  if(text.length<2){if(inp)inp.focus();return;}
-  if(!hist&&bdOwnLocked(text)){vpWall('board');return;}
+  var img=!hist&&BD.view==='start'?BD.img:null;
+  if(text.length<2&&!img){if(inp)inp.focus();return;}
+  if(img&&bdLongLocked()){BD.img=null;bdPlusUi();vpWall('board');return;}
+  if(text.length<2)text='Объясните, что на фото';
+  if(!img&&!hist&&bdOwnLocked(text)){vpWall('board');return;}
+  BD.img=null;
   bdUnlock();bdStop();BD.live=false;
   var url=vBotUrl('/u/board');if(!url){toast2('Доска пока не подключена');return;}
   BD.q=text;BD.voiceMsg=0;bdWait(bdThinkT(),0);
   var body={token:S.token||vAdminToken(),text:text,mode:BD.mode,voice:BD.ms,qid:BD.ctx.qid,topic_id:BD.ctx.topicId,quote:BD.ctx.quote};
+  if(img)body.img=img;
   if(hist)body.hist=hist;
   var j;try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json();}
   catch(e){j={status:'error',reason:'Нет связи. Проверьте интернет'};}
@@ -16610,6 +16643,8 @@ function bdMsFrame(dt){
   // взгляд: на мел, пока рисует; когда говорит — то на рисунок, то на вас. Плавно, без дрожи
   var tx=act?pen.x*c.s+c.x:px-S,ty=act?pen.y*c.s+c.y:py-50;M.t+=dt;
   if(!act&&(!BD.playing||(m.classList.contains('talk')&&M.t%4200>2600))){tx=M.x+S/2;ty=M.y+S*1.6;}
+  // палец или курсор рядом — смотрит на него (пока не рисует)
+  if(!act&&BD.ptr&&Date.now()-BD.ptr.at<2500){var rr=BD.el.getBoundingClientRect();tx=BD.ptr.x-rr.left;ty=BD.ptr.y-rr.top;}
   var ex=tx-(M.x+S/2),ey=ty-(M.y+S*.55),el=Math.hypot(ex,ey)||1,r=Math.min(1,el/50)*2.8,q=Math.min(1,dt*0.009);
   M.ex+=(ex/el*r-M.ex)*q;M.ey+=(ey/el*r-M.ey)*q;
   var lean=act?Math.max(-8,Math.min(8,ex/16)):0;M.tl+=(lean-M.tl)*Math.min(1,dt*0.004);
@@ -16778,7 +16813,7 @@ function bdSteps(){
 function bdMoreSheet(){
   var old=document.querySelector('#bdRoot .bd-sheet');if(old)old.remove();var cur=bdBgGet();
   var h='<div class="bd-sheet" role="dialog" aria-label="Персонаж и доска"><div class="bd-sh-h"><b>Персонаж</b><button type="button" class="bd-rb" onclick="this.closest(\'.bd-sheet\').remove()" aria-label="Закрыть"><i class="ti ti-x" aria-hidden="true"></i></button></div>'
-    +bdMsPick()+'<b class="bd-sh-sub">Цвет доски</b><div class="bd-seg">'
+    +bdMsPick()+'<b class="bd-sh-sub">Фон доски</b><div class="bd-seg">'
     +BD_BG.map(function(b){return '<button type="button" aria-pressed="'+(cur===b[0])+'" onclick="bdBgSet(\''+b[0]+'\');this.parentNode.querySelectorAll(\'button\').forEach(function(x){x.setAttribute(\'aria-pressed\',String(x===this));},this)">'+b[1]+'</button>';}).join('')+'</div>'
     +'<button type="button" class="bd-st bd-st-act" onclick="this.closest(\'.bd-sheet\').remove();bdShare()"><i class="ti ti-share" aria-hidden="true"></i><p>Поделиться объяснением</p></button></div>';
   BD.el.insertAdjacentHTML('beforeend',h);
@@ -16789,13 +16824,14 @@ function bdPlusUi(){var b=document.getElementById('bdPlus');if(!b)return;var loc
   b.classList.toggle('has',!!BD.img);
   b.innerHTML=BD.img?'<img src="'+BD.img+'" alt="">':'<i class="ti ti-plus" aria-hidden="true"></i>'+(lock?'<span class="bd-lk" aria-hidden="true"><i class="ti ti-lock"></i></span>':'');
   b.setAttribute('aria-label',BD.img?'Убрать фото':lock?'Прикрепить фото — с Vita+':'Прикрепить фото');
-  var i=document.getElementById('bdMore');if(i)i.placeholder=BD.img?'Вопрос к фото…':'Спросите ещё…';}
+  var i=document.getElementById('bdMore');if(i)i.placeholder=BD.img?'Вопрос к фото…':'Спросите ещё…';
+  var s=document.getElementById('bdIn');if(s)s.placeholder=BD.img?'Вопрос к фото…':'Ваш вопрос…';}
 function bdAttach(){
   if(BD.img){BD.img=null;bdPlusUi();return;}
   if(bdLongLocked()){vpWall('board');return;}
   var f=document.createElement('input');f.type='file';f.accept='image/*';
   f.onchange=function(){var file=f.files&&f.files[0];if(!file)return;
-    bdImgPrep(file).then(function(d){BD.img=d;bdPlusUi();var i=document.getElementById('bdMore');if(i)i.focus();}).catch(function(){toast2('Не получилось открыть фото');});};
+    bdImgPrep(file).then(function(d){BD.img=d;bdPlusUi();var i=document.getElementById('bdMore')||document.getElementById('bdIn');if(i)i.focus();}).catch(function(){toast2('Не получилось открыть фото');});};
   f.click();}
 // фото уменьшаем до 1600 px (JPEG): быстрее уходит и дешевле для ИИ
 function bdImgPrep(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();
