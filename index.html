@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><meta name="vita-build" content="20261205125845">
+<head><meta name="vita-build" content="20261205130451">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Vita</title>
@@ -3976,6 +3976,24 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 #bdRoot.bd-v-board .bd-cap{font-size:15.5px;font-weight:400;font-family:Rubik,system-ui,sans-serif;-webkit-line-clamp:2}
 #bdRoot.bd-v-board .bd-ms{width:70px;height:70px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
 #bdRoot .bd-sheet{font-family:Rubik,system-ui,sans-serif;z-index:30;background:#111826;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 100vmax rgba(4,7,14,.55),0 -20px 40px rgba(0,0,0,.45)}
+
+/* стартовый экран — те же цвета, шрифт и круглые кнопки, что в прототипе */
+#bdRoot.bd-v-start{background:radial-gradient(120% 70% at 50% 35%,rgba(255,255,255,.05),transparent 70%),#1A2230!important;font-family:Rubik,system-ui,-apple-system,sans-serif}
+#bdRoot.bd-v-start .bd-sq{width:54px;height:54px;border-radius:50%;background:#1E2838;border:1px solid rgba(255,255,255,.08);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#bdRoot.bd-v-start .bd-hero h1{font-family:Rubik,system-ui,sans-serif;font-weight:600;letter-spacing:-.4px}
+#bdRoot.bd-v-start .bd-hero p{font-weight:400;color:#9AA6B8}
+#bdRoot.bd-v-start .bd-sugg button{border:1px solid rgba(255,255,255,.08);border-radius:22px;background:#1E2838;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#bdRoot.bd-v-start .bd-sugg b{font-weight:500;font-size:15px;line-height:1.25;display:block;-webkit-line-clamp:4;overflow:visible}
+#bdRoot .bd-sdock{flex:none;border-radius:30px;background:#111826;border:1px solid rgba(255,255,255,.08);padding:10px;box-shadow:0 -6px 30px rgba(0,0,0,.35)}
+#bdRoot .bd-askw{flex:1;min-width:0;position:relative}
+#bdRoot .bd-sdock .bd-ask{background:#1E2838;font:400 16px Rubik,system-ui,sans-serif}
+#bdRoot .bd-sdock .bd-ask::placeholder{color:#7D889B}
+#bdRoot .bd-sdock .bd-rb{background:#1E2838;box-shadow:none}
+#bdRoot .bd-askw .bd-ask{width:100%;box-sizing:border-box;padding-right:44px}
+#bdRoot .bd-mic{position:absolute;right:4px;top:4px;width:38px;height:38px;border:none;border-radius:50%;background:none;color:#9AA6B8;display:grid;place-items:center;font-size:20px}
+#bdRoot .bd-mic.rec{color:#FF6F91;background:rgba(255,111,145,.14)}
+#bdRoot .bd-mic.wait{opacity:.5}
+#bdRoot.bd-v-start .bd-lenpop{left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -16252,11 +16270,13 @@ function bdStart(){
     +'<div class="bd-hero">'+bdMascot('hero')
     +'<h1>Что объяснить?</h1><p>Нарисую на доске и объясню вслух.</p></div>'
     +'<div class="bd-sugg">'+BD_SUGG.map(function(s){return '<button type="button" onclick="bdAsk(this.dataset.q)" data-q="'+esc(s[2])+'"><span class="bd-si" style="--c:'+s[1]+'"><i class="ti ti-'+s[0]+'" aria-hidden="true"></i></span><b>'+esc(s[2])+'</b></button>';}).join('')+'</div>'
-    +'<div class="bd-comp"><textarea id="bdIn" rows="1" maxlength="400" placeholder="Тема, вопрос или что непонятно…" aria-label="Тема или вопрос" oninput="bdGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();bdAsk();}"></textarea>'
-    +'<div class="bd-crow">'+(vqCanRec()?'<button type="button" class="bd-ib" id="bdMic" onclick="bdMic()" aria-label="Сказать голосом"><i class="ti ti-microphone" aria-hidden="true"></i></button>':'')
-    +'<button type="button" class="bd-len" id="bdMode" onclick="bdLenMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Как подробно объяснить">'+bdModeHtml()+'</button><span class="bd-sp"></span>'
-    +'<button type="button" class="bd-send" onclick="bdAsk()" aria-label="Объяснить"><i class="ti ti-arrow-up" aria-hidden="true"></i></button></div></div></div>';
-  BD.el.innerHTML=h;BD.el.className='bd-v-start';bdBattery();
+    +'<div class="bd-sdock"><div class="bd-r2">'
+    +'<button type="button" class="bd-rb bd-plusb" id="bdPlus" onclick="bdAttach()" aria-label="Прикрепить фото"></button>'
+    +'<button type="button" class="bd-rb bd-lenb" id="bdMode" onclick="bdLenMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Как подробно объяснить">'+bdLenIcon()+'</button>'
+    +'<div class="bd-askw"><input id="bdIn" class="bd-ask" maxlength="400" placeholder="Ваш вопрос…" aria-label="Тема или вопрос" enterkeyhint="send" onkeydown="if(event.key===\'Enter\'){event.preventDefault();bdAsk();}">'
+    +(vqCanRec()?'<button type="button" class="bd-mic" id="bdMic" onclick="bdMic()" aria-label="Сказать голосом"><i class="ti ti-microphone" aria-hidden="true"></i></button>':'')+'</div>'
+    +'<button type="button" class="bd-rb bd-sendb" onclick="bdAsk()" aria-label="Объяснить"><i class="ti ti-arrow-up" aria-hidden="true"></i></button></div></div></div>';
+  BD.el.innerHTML=h;BD.el.className='bd-v-start';bdBattery();bdPlusUi();bdMsTheme();
   if(!bdMsKey())bdMsFirst();
 }
 // длина объяснения: Кратко — всем, Средне и Подробно — с Vita+ (когда подписка включена)
@@ -16321,7 +16341,7 @@ function bdTrCopy(){
   var ok=function(){toast2('Текст скопирован');},fb=function(){try{var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok();}catch(e){toast2('Не получилось скопировать');}};
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();}catch(e){fb();}
 }
-function bdGrow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,110)+'px';}
+function bdGrow(t){if(!t||t.tagName!=='TEXTAREA')return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,110)+'px';}
 // без подписки: 4 примера на главном экране доски — бесплатно, свой вопрос — с Vita+ (если админ не дал бесплатных)
 function bdIsSugg(t){var n=function(x){return String(x||'').toLowerCase().replace(/ё/g,'е').replace(/[^\wа-я]+/g,' ').trim();};
   return BD.mode==='short'&&!BD.ctx.qid&&!BD.ctx.topicId&&!BD.ctx.quote&&BD_SUGG.some(function(s){return n(s[2])===n(t);});}
@@ -16368,12 +16388,17 @@ function bdUnlock(){
 async function bdAsk(text,hist){
   var inp=document.getElementById('bdIn');
   text=String(text||(inp&&inp.value)||'').trim();
-  if(text.length<2){if(inp)inp.focus();return;}
-  if(!hist&&bdOwnLocked(text)){vpWall('board');return;}
+  var img=!hist&&BD.view==='start'?BD.img:null;
+  if(text.length<2&&!img){if(inp)inp.focus();return;}
+  if(img&&bdLongLocked()){BD.img=null;bdPlusUi();vpWall('board');return;}
+  if(text.length<2)text='Объясните, что на фото';
+  if(!img&&!hist&&bdOwnLocked(text)){vpWall('board');return;}
+  BD.img=null;
   bdUnlock();bdStop();BD.live=false;
   var url=vBotUrl('/u/board');if(!url){toast2('Доска пока не подключена');return;}
   BD.q=text;BD.voiceMsg=0;bdWait(bdThinkT(),0);
   var body={token:S.token||vAdminToken(),text:text,mode:BD.mode,voice:BD.ms,qid:BD.ctx.qid,topic_id:BD.ctx.topicId,quote:BD.ctx.quote};
+  if(img)body.img=img;
   if(hist)body.hist=hist;
   var j;try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json();}
   catch(e){j={status:'error',reason:'Нет связи. Проверьте интернет'};}
@@ -16789,13 +16814,14 @@ function bdPlusUi(){var b=document.getElementById('bdPlus');if(!b)return;var loc
   b.classList.toggle('has',!!BD.img);
   b.innerHTML=BD.img?'<img src="'+BD.img+'" alt="">':'<i class="ti ti-plus" aria-hidden="true"></i>'+(lock?'<span class="bd-lk" aria-hidden="true"><i class="ti ti-lock"></i></span>':'');
   b.setAttribute('aria-label',BD.img?'Убрать фото':lock?'Прикрепить фото — с Vita+':'Прикрепить фото');
-  var i=document.getElementById('bdMore');if(i)i.placeholder=BD.img?'Вопрос к фото…':'Спросите ещё…';}
+  var i=document.getElementById('bdMore');if(i)i.placeholder=BD.img?'Вопрос к фото…':'Спросите ещё…';
+  var s=document.getElementById('bdIn');if(s)s.placeholder=BD.img?'Вопрос к фото…':'Ваш вопрос…';}
 function bdAttach(){
   if(BD.img){BD.img=null;bdPlusUi();return;}
   if(bdLongLocked()){vpWall('board');return;}
   var f=document.createElement('input');f.type='file';f.accept='image/*';
   f.onchange=function(){var file=f.files&&f.files[0];if(!file)return;
-    bdImgPrep(file).then(function(d){BD.img=d;bdPlusUi();var i=document.getElementById('bdMore');if(i)i.focus();}).catch(function(){toast2('Не получилось открыть фото');});};
+    bdImgPrep(file).then(function(d){BD.img=d;bdPlusUi();var i=document.getElementById('bdMore')||document.getElementById('bdIn');if(i)i.focus();}).catch(function(){toast2('Не получилось открыть фото');});};
   f.click();}
 // фото уменьшаем до 1600 px (JPEG): быстрее уходит и дешевле для ИИ
 function bdImgPrep(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();
