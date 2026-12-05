@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><meta name="vita-build" content="20261205131059">
+<head><meta name="vita-build" content="20261205131455">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Vita</title>
@@ -3993,8 +3993,16 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 
 .hm-masc .pp,#bdRoot .bd-mascot .pp,#bdRoot .bd-pv .pp{transition:transform .22s ease-out}
 /* большой экран: доска — колонкой по центру, как в прототипе, а не на всю ширину */
-@media (min-width:560px){#bdRoot{left:50%!important;right:auto!important;width:440px!important;margin-left:-220px;padding-left:0!important;padding-right:0!important;box-shadow:0 0 0 100vmax rgba(4,7,14,.92)}
- #bdRoot.bd-v-board .bd-dock{left:10px!important;right:10px!important;max-width:none}}
+/* большой экран: доска на весь экран, но кнопки, панель и карточки не растягиваются — колонка по центру */
+@media (min-width:600px){#bdRoot{padding-left:0!important;padding-right:0!important}
+ #bdRoot .bd-start,#bdRoot .bd-wait{width:100%;max-width:520px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+ #bdRoot.bd-v-start>.bd-start,#bdRoot.bd-v-play>.bd-top{padding-left:16px;padding-right:16px}
+ #bdRoot.bd-v-play>.bd-top{max-width:560px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+ #bdRoot.bd-v-board>.bd-top{left:0;right:0;width:auto;max-width:560px;margin:0 auto;background:none}
+ #bdRoot.bd-v-board .bd-dock{left:0!important;right:0!important;width:auto;max-width:520px;margin:0 auto}
+ #bdRoot.bd-v-board>.bd-cap{left:0;right:0;max-width:500px;margin:0 auto}
+ #bdRoot .bd-sheet{left:0;right:0;max-width:540px;margin:0 auto}
+ #bdRoot .bd-lenpop{left:0!important;right:0!important;max-width:500px;margin:0 auto}}
 </style>
 </head>
 <body>
