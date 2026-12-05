@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><meta name="vita-build" content="20261205123648">
+<head><meta name="vita-build" content="20261205124405">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Vita</title>
@@ -3885,6 +3885,10 @@ button.an-a.lk{width:calc(100% - 36px);border:1.5px dashed var(--edge);backgroun
 #bdRoot.bd-v-board .bd-dock{transform:none;width:auto;max-width:620px;margin:0 auto;pointer-events:auto;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:10px;gap:10px;border-radius:30px;background:#111626;border:1px solid rgba(255,255,255,.08);box-shadow:0 -6px 30px rgba(0,0,0,.35)}
 #bdRoot .bd-r1,#bdRoot .bd-r2{display:flex;align-items:center;gap:10px}
 #bdRoot .bd-r2{gap:8px}
+#bdRoot .bd-plusb{overflow:visible}
+#bdRoot .bd-plusb .bd-lk{position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:50%;background:#FFBE3D;color:#2A1A00;display:grid;place-items:center;font-size:12px;border:2px solid #111626}
+#bdRoot .bd-plusb.has{padding:2px;border-color:var(--ms,#2DD08F)}
+#bdRoot .bd-plusb.has img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 #bdRoot .bd-pp{flex:none;width:50px;height:50px;border:none;border-radius:50%;background:#F6F3EA;color:#121826;display:grid;place-items:center;font-size:24px}
 #bdRoot .bd-r1 .bd-segs{flex:1;min-width:0;display:flex;gap:4px;align-items:center;height:46px}
 #bdRoot .bd-r1 .bd-segs button,#bdRoot .bd-r1 .bd-segs .more{flex:1;min-width:0;height:46px;padding:0;border:none;background:none;display:flex;align-items:center}
@@ -16223,8 +16227,7 @@ function bdStart(){
   var h='<div class="bd-start"><div class="bd-top">'+bdBackBtn()
     +'<button type="button" class="bd-sq" onclick="bdHistory()" aria-label="Мои объяснения"><i class="ti ti-history" aria-hidden="true"></i></button>'
     +'<span class="bd-sp"></span><button type="button" class="bd-bat" id="bdBat" onclick="vpWall(\'board\')"></button></div>'
-    +'<div class="bd-hero"><button type="button" class="bd-hero-ms" onclick="bdMsSheet()" aria-label="Сменить персонажа">'+bdMascot('hero')+'</button>'
-    +'<button type="button" class="bd-mschip" id="bdMsChip" onclick="bdMsSheet()" aria-label="Сменить персонажа"><b>'+esc((BD_MS[BD.ms]||BD_MS.cell).name)+'</b><span>сменить</span><i class="ti ti-chevron-down" aria-hidden="true"></i></button>'
+    +'<div class="bd-hero">'+bdMascot('hero')
     +'<h1>Что объяснить?</h1><p>Нарисую на доске и объясню вслух.</p></div>'
     +'<div class="bd-sugg">'+BD_SUGG.map(function(s){return '<button type="button" onclick="bdAsk(this.dataset.q)" data-q="'+esc(s[2])+'"><span class="bd-si" style="--c:'+s[1]+'"><i class="ti ti-'+s[0]+'" aria-hidden="true"></i></span><b>'+esc(s[2])+'</b></button>';}).join('')+'</div>'
     +'<div class="bd-comp"><textarea id="bdIn" rows="1" maxlength="400" placeholder="Тема, вопрос или что непонятно…" aria-label="Тема или вопрос" oninput="bdGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();bdAsk();}"></textarea>'
@@ -16436,10 +16439,10 @@ function bdPlay(j,live){
     +'<div class="bd-dock" id="bdDock"><div class="bd-r1"><button type="button" class="bd-pp" id="bdPP" onclick="bdToggle()" aria-label="Пауза"><i class="ti ti-player-pause-filled" aria-hidden="true"></i></button>'
     +'<div class="bd-segs" id="bdSegs" role="group" aria-label="Шаги"></div><b class="bd-pn" id="bdPn"></b>'
     +'<button type="button" class="bd-rb" id="bdMute" onclick="bdMute()" aria-label="Выключить звук"><i class="ti ti-volume" aria-hidden="true"></i></button></div>'
-    +'<div class="bd-r2"><button type="button" class="bd-rb bd-lenb" id="bdMode" onclick="bdLenMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Как подробно объяснить">'+bdLenIcon()+'</button>'
+    +'<div class="bd-r2"><button type="button" class="bd-rb bd-plusb" id="bdPlus" onclick="bdAttach()" aria-label="Прикрепить фото"></button><button type="button" class="bd-rb bd-lenb" id="bdMode" onclick="bdLenMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Как подробно объяснить">'+bdLenIcon()+'</button>'
     +'<input id="bdMore" class="bd-ask" maxlength="300" placeholder="Спросите ещё…" aria-label="Спросить ещё" enterkeyhint="send" onkeydown="if(event.key===\'Enter\')bdFollowUp()">'
     +'<button type="button" class="bd-rb bd-sendb" onclick="bdFollowUp()" aria-label="Спросить"><i class="ti ti-arrow-up" aria-hidden="true"></i></button></div></div>';
-  bdMuteUi();bdBgApply();bdPointers(document.getElementById('bdBoard'));
+  bdMuteUi();bdPlusUi();bdBgApply();bdPointers(document.getElementById('bdBoard'));
   BD.pen={x:60,y:60,at:-1e9};BD.mpos=null;BD.cur=null;BD.flows=[];BD.T=0;BD.A=0;BD.tq=[];BD.strokes=[];BD.cam={x:0,y:0,s:1};BD.camT=null;BD.gem=false;BD.vw=null;
   bdLayout();bdSegsUi();bdPenLoop();bdGo(0);
 }
@@ -16759,10 +16762,31 @@ function bdMoreSheet(){
   BD.el.insertAdjacentHTML('beforeend',h);
 }
 // следующий вопрос — на той же доске: плашка с вопросом и ответ ниже уже нарисованного; ИИ видит весь разговор
+// «+»: фото страницы учебника, вопроса теста или схемы к вопросу — с Vita+ (без подписки — замок)
+function bdPlusUi(){var b=document.getElementById('bdPlus');if(!b)return;var lock=bdLongLocked();
+  b.classList.toggle('has',!!BD.img);
+  b.innerHTML=BD.img?'<img src="'+BD.img+'" alt="">':'<i class="ti ti-plus" aria-hidden="true"></i>'+(lock?'<span class="bd-lk" aria-hidden="true"><i class="ti ti-lock"></i></span>':'');
+  b.setAttribute('aria-label',BD.img?'Убрать фото':lock?'Прикрепить фото — с Vita+':'Прикрепить фото');
+  var i=document.getElementById('bdMore');if(i)i.placeholder=BD.img?'Вопрос к фото…':'Спросите ещё…';}
+function bdAttach(){
+  if(BD.img){BD.img=null;bdPlusUi();return;}
+  if(bdLongLocked()){vpWall('board');return;}
+  var f=document.createElement('input');f.type='file';f.accept='image/*';
+  f.onchange=function(){var file=f.files&&f.files[0];if(!file)return;
+    bdImgPrep(file).then(function(d){BD.img=d;bdPlusUi();var i=document.getElementById('bdMore');if(i)i.focus();}).catch(function(){toast2('Не получилось открыть фото');});};
+  f.click();}
+// фото уменьшаем до 1600 px (JPEG): быстрее уходит и дешевле для ИИ
+function bdImgPrep(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85));};
+  im.onerror=function(){URL.revokeObjectURL(u);no();};im.src=u;});}
 function bdFollowUp(){
-  var i=document.getElementById('bdMore'),t=(i&&i.value||'').trim();if(t.length<2){if(i)i.focus();return;}
+  var i=document.getElementById('bdMore'),t=(i&&i.value||'').trim();if(t.length<2&&!BD.img){if(i)i.focus();return;}
   if(!BD.board||BD.view!=='play'||BD.job)return;
-  if(bdOwnLocked(t)){vpWall('board');return;}
+  if(BD.img&&bdLongLocked()){BD.img=null;bdPlusUi();vpWall('board');return;}
+  if(t.length<2)t='Объясните, что на фото';
+  var img=BD.img;BD.img=null;bdPlusUi();
+  if(!img&&bdOwnLocked(t)){vpWall('board');return;}
   var url=vBotUrl('/u/board');if(!url){toast2('Доска пока не подключена');return;}
   i.value='';bdMoreToggle();
   var T=BD.turns&&BD.turns.length?BD.turns:(BD.turns=[{q:BD.q||BD.board.title,from:0}]),st=BD.board.steps;
@@ -16785,12 +16809,13 @@ function bdFollowUp(){
   };
   var send=async function(){
     var body={token:S.token||vAdminToken(),text:t,mode:BD.mode,voice:BD.ms,qid:BD.ctx.qid,topic_id:BD.ctx.topicId,hist:hist},j;
+    if(img)body.img=img;
     try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json();}
     catch(e){j={status:'error',reason:'Нет связи. Проверьте интернет'};}
     if(BD.view!=='play')return;
     if(j.left!=null&&VP){VP.board_used=VP.board_limit-j.left;}
     if(j.status==='limit'){back();if(j.own&&!j.limit){VP_AT=0;try{vpLoad(true);}catch(e){}vpWall('board');}else toast2(j.week?'Доска на этой неделе всё':'Доска на сегодня всё');return;}
-    if(j.status==='plus_only'){BD.mode='short';return send();}
+    if(j.status==='plus_only'){if(j.what==='img'){back();vpWall('board');return;}BD.mode='short';body.mode='short';return send();}
     if(j.status==='forbidden'){if(!BD.relog){BD.relog=1;var okr=await vxRelog();BD.relog=0;if(okr)return send();}back('Вход устарел. Закройте Vita и откройте заново из бота');return;}
     if(j.status==='ok'){add(j);BD.live=false;bdGo(from);return;}
     if(j.status!=='run'){back(j.reason||'Не получилось ответить. Попробуйте ещё раз');return;}
