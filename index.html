@@ -16325,7 +16325,11 @@ async function bdAsk(text,hist){
     if(!BD.relog){BD.relog=1;var okr=await vxRelog();BD.relog=0;if(okr){bdAsk(text,hist);return;}}
     bdFail('Вход устарел. Закройте Vita и откройте заново из бота');return;}
   if(j.status!=='run'){bdFail(j.reason||'Не получилось');return;}
-  // шаги приходят по одному: начинаем рисовать, как только готов первый (и его голос — или через 5 секунд без него)
+  bdPollJob(j,url);
+}
+// шаги приходят по одному: начинаем рисовать, как только готов первый (и его голос — или через 12 секунд без него).
+// Так же — когда готовое объяснение заново озвучивается голосом другого персонажа.
+function bdPollJob(j,url){
   BD.job=j.job;var t0=Date.now(),started=false,first=0,job=j.job;
   (async function poll(){
     while(BD.job===job){
@@ -16339,6 +16343,7 @@ async function bdAsk(text,hist){
       if(!started){
         if(steps.length){
           if(!first)first=Date.now();
+          if(!BD.q&&p.board.title)BD.q=p.board.title;
           if(p.audio&&p.audio[0]||Date.now()-first>12000||p.status==='ok'){started=true;bdPlay(p,p.status!=='ok');}
           else bdWaitText('Рисую первую схему…');
         }else bdWaitText(Date.now()-t0>9000?'Ещё пара секунд — продумываю схему…':'Думаю, как объяснить…');
@@ -16366,7 +16371,7 @@ function bdLimit(j){
   BD.el.innerHTML='<div class="bd-top">'+bdBackBtn()+'</div>'
     +'<div class="bd-wait">'+bdMascot('sad')+'<b>'+(wk?'Доска на этой неделе всё':'Доска на сегодня всё')+'</b>'
     +'<small>'+(wk?'Бесплатно — '+n+' '+vplural(n,'объяснение','объяснения','объяснений')+' в неделю. Новое — через '+vxUntil(j.reset)+', в понедельник. '
-      :'Сегодня ты посмотрел '+n+' из '+n+'. Завтра будут новые. ')+'Уже готовые объяснения и твоя история открываются бесплатно.</small>'
+      :'Сегодня Вы посмотрели '+n+' из '+n+'. Завтра будут новые. ')+'Готовые объяснения и Ваша история открываются бесплатно.</small>'
     +'<button type="button" class="bd-big" onclick="bdHistory()">Мои объяснения</button>'
     +(more?'<button type="button" class="bd-big gold" onclick="vpWall(\'board\')">Vita+ — до '+j.plus_limit+' в день</button>':'')+'</div>';
 }
@@ -16781,7 +16786,9 @@ async function bdHistory(){
 async function bdReopen(key){
   bdUnlock();bdWait('Открываю…');
   try{var r=await fetch(vBotUrl('/u/board'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S.token||vAdminToken(),key:key,voice:BD.ms})});var j=await r.json();
-    if(j.status==='ok'){BD.q=j.board.title;bdPlay(j);}else bdFail(j.reason||'Не открылось');}catch(e){bdFail('Нет связи');}
+    if(j.status==='ok'){BD.q=j.board.title;bdPlay(j);}
+    else if(j.status==='run'){BD.q='';bdWaitText('Озвучиваю голосом персонажа…');bdPollJob(j,vBotUrl('/u/board'));}
+    else bdFail(j.reason||'Не открылось');}catch(e){bdFail('Нет связи');}
 }
 // ---------- рисование: фигуры «от руки» ----------
 function bdR(seed){var x=Math.sin(seed*999.13)*43758.5453;return x-Math.floor(x);}
